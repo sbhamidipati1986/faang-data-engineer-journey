@@ -1,0 +1,483 @@
+=========================================================
+SCALABILITY NOTES
+FAANG DATA ENGINEER - DAY 2
+===========================
+
+1. WHAT IS SCALABILITY?
+   =========================================================
+
+Scalability is the ability of a system to handle
+increasing workload by adding resources without
+significantly affecting performance.
+
+Simple Definition:
+
+"As demand grows, the system should continue to
+perform efficiently."
+
+Example:
+
+## Today:
+
+1,000 users
+
+## Tomorrow:
+
+1,000,000 users
+
+A scalable system can support this growth.
+
+=========================================================
+2. WHY DO WE NEED SCALABILITY?
+==============================
+
+Without scalability:
+
+More Users
+|
+v
+System Overload
+|
+v
+Slow Response
+|
+v
+Failures
+
+Examples:
+
+* E-commerce websites during sales
+* Banking systems
+* Streaming platforms
+* Data Engineering pipelines
+* Spark jobs
+* Kafka clusters
+
+=========================================================
+3. REAL WORLD DATA ENGINEERING EXAMPLE
+======================================
+
+Scenario:
+
+Daily Data = 10 GB
+
+Spark Job Runtime = 10 minutes
+
+After 2 years:
+
+Daily Data = 10 TB
+
+Question:
+
+Can the same system still process data efficiently?
+
+If Yes:
+System is scalable
+
+If No:
+System must be redesigned
+
+=========================================================
+4. TYPES OF SCALING
+===================
+
+There are two primary types:
+
+1. Vertical Scaling
+2. Horizontal Scaling
+
+=========================================================
+5. VERTICAL SCALING
+===================
+
+Also called:
+
+Scale Up
+
+Meaning:
+
+Increase resources of a single machine.
+
+Example:
+
+Before:
+
+CPU = 4 Core
+RAM = 16 GB
+
+After:
+
+CPU = 32 Core
+RAM = 128 GB
+
+Diagram:
+
+```
+  Server
+     |
+     v
+```
+
+Bigger CPU
+More RAM
+More Storage
+
+Advantages:
+
+* Simple
+* Easy to implement
+* No application changes
+
+Disadvantages:
+
+* Hardware limit exists
+* Expensive
+* Single Point of Failure
+
+Interview Question:
+
+Why can't we keep scaling vertically forever?
+
+Answer:
+
+* Physical hardware limits
+* Cost increases rapidly
+* Single machine failure risk
+
+=========================================================
+6. HORIZONTAL SCALING
+=====================
+
+Also called:
+
+Scale Out
+
+Meaning:
+
+Add more machines instead of upgrading one.
+
+Example:
+
+Before:
+
+1 Server
+
+After:
+
+5 Servers
+
+Diagram:
+
+```
+       Users
+          |
+          v
+
+    Load Balancer
+   /     |      \
+  /      |       \
+ v       v        v
+```
+
+Server1 Server2 Server3
+
+Advantages:
+
+* Better fault tolerance
+* Higher availability
+* Lower risk
+* Practically unlimited growth
+
+Disadvantages:
+
+* More complex
+* Requires distributed systems
+
+Most modern systems use:
+
+Horizontal Scaling
+
+Examples:
+
+* Hadoop
+* Spark
+* Kafka
+* Kubernetes
+* Cassandra
+
+=========================================================
+7. LOAD BALANCER
+================
+
+Problem:
+
+1000 users connect to one server.
+
+Result:
+
+Server overload
+
+Solution:
+
+Load Balancer
+
+Diagram:
+
+```
+      Users
+         |
+         v
+
+   Load Balancer
+  /      |      \
+ /       |       \
+v        v        v
+```
+
+Server1  Server2  Server3
+
+Responsibilities:
+
+* Distribute traffic
+* Improve performance
+* Improve availability
+
+Common Algorithms:
+
+1. Round Robin
+2. Least Connections
+3. Weighted Round Robin
+
+Examples:
+
+Nginx
+HAProxy
+AWS ALB
+
+=========================================================
+8. HIGH AVAILABILITY
+====================
+
+Goal:
+
+System should remain available even if a
+server fails.
+
+Example:
+
+Before:
+
+Server1
+
+If Server1 dies:
+
+System unavailable
+
+After:
+
+Server1
+Server2
+Server3
+
+If Server2 dies:
+
+System still works
+
+Availability increases.
+
+=========================================================
+9. DATABASE REPLICATION
+=======================
+
+Problem:
+
+Single database handles all reads and writes.
+
+Solution:
+
+Replication
+
+Diagram:
+
+```
+         Master
+            |
+    -----------------
+    |               |
+    v               v
+
+ Replica1       Replica2
+```
+
+Master:
+
+Read + Write
+
+Replicas:
+
+Read Only
+
+Advantages:
+
+* Better read performance
+* High availability
+* Backup support
+
+Challenge:
+
+Replication Lag
+
+Replicas may not immediately contain
+latest updates.
+
+=========================================================
+10. SHARDING
+============
+
+Problem:
+
+Database becomes too large.
+
+Example:
+
+1 Billion Customers
+
+Single database struggles.
+
+Solution:
+
+Split data across databases.
+
+Diagram:
+
+Customer ID
+
+1-1000000   -> Shard1
+1000001-2000000 -> Shard2
+2000001-3000000 -> Shard3
+
+Advantages:
+
+* Better performance
+* Better scalability
+* Smaller databases
+
+Challenges:
+
+* Complex queries
+* Data movement
+* Rebalancing
+
+=========================================================
+11. SCALABILITY IN BIG DATA
+===========================
+
+Hadoop:
+
+More Data
+|
+Add More Nodes
+
+Spark:
+
+More Data
+|
+Add More Executors
+
+Kafka:
+
+More Messages
+|
+Add More Brokers
+
+Cassandra:
+
+More Records
+|
+Add More Nodes
+
+=========================================================
+12. INTERVIEW QUESTIONS
+=======================
+
+Q1. Difference between Vertical and Horizontal Scaling?
+
+Vertical:
+
+* Bigger Machine
+
+Horizontal:
+
+* More Machines
+
+---
+
+Q2. Which is preferred?
+
+Horizontal Scaling
+
+Reason:
+
+* Fault Tolerance
+* High Availability
+* Infinite Growth Potential
+
+---
+
+Q3. What is a Load Balancer?
+
+Distributes requests across servers.
+
+---
+
+Q4. What is Replication?
+
+Copying data to multiple servers.
+
+---
+
+Q5. What is Sharding?
+
+Splitting data across multiple databases.
+
+---
+
+Q6. Why is Horizontal Scaling difficult?
+
+Requires:
+
+* Distributed Systems
+* Network Communication
+* Consistency Management
+
+=========================================================
+13. FAANG DATA ENGINEER TAKEAWAY
+================================
+
+Scalability is not about bigger machines.
+
+Scalability is about designing systems that
+continue to perform efficiently as users,
+data volume, and traffic increase.
+
+Core Concepts:
+
+✓ Vertical Scaling
+✓ Horizontal Scaling
+✓ Load Balancing
+✓ High Availability
+✓ Replication
+✓ Sharding
+
+These concepts appear repeatedly in:
+
+* Spark
+* Kafka
+* Hadoop
+* Cassandra
+* Cloud Architecture
+* System Design Interviews
+
+=========================================================
+END OF NOTES
+============
