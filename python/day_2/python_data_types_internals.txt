@@ -1,0 +1,618 @@
+=========================================================
+PYTHON DATA TYPES INTERNALS
+FAANG DATA ENGINEER NOTES
+=========================================================
+
+=========================================================
+1. EVERYTHING IN PYTHON IS AN OBJECT
+=========================================================
+
+Python does not have primitive data types like Java.
+
+Java:
+-----
+int x = 10;
+
+Python:
+-------
+x = 10
+
+Internally:
+
+x = int(10)
+
+Every value in Python is an object.
+
+Example:
+
+x = 10
+
+print(type(x))
+print(id(x))
+
+Output:
+<class 'int'>
+(memory address)
+
+Important:
+
+Variables do NOT store values.
+
+Variables store references to objects.
+
+Memory Model:
+
+Variable x
+     |
+     v
++------------+
+| int object |
+| value = 10 |
++------------+
+
+=========================================================
+2. OBJECT IDENTITY
+=========================================================
+
+id() returns the memory identity of an object.
+
+Example:
+
+a = 10
+
+print(id(a))
+
+Useful Functions:
+
+type()
+id()
+is
+
+Example:
+
+a = 10
+b = 10
+
+print(a is b)
+
+Checks object identity, not equality.
+
+=========================================================
+3. REFERENCE COUNTING
+=========================================================
+
+Python memory management primarily uses:
+
+1. Reference Counting
+2. Garbage Collection
+
+Example:
+
+a = [1,2,3]
+
+b = a
+
+Memory:
+
+     a
+      \
+       \
+        v
+     [1,2,3]
+        ^
+       /
+      /
+     b
+
+Both variables reference the same object.
+
+Check:
+
+print(id(a))
+print(id(b))
+
+Output:
+Same memory address
+
+Object is removed only when reference count becomes zero.
+
+=========================================================
+4. MUTABILITY VS IMMUTABILITY
+=========================================================
+
+Immutable Objects:
+------------------
+int
+float
+bool
+str
+tuple
+
+Mutable Objects:
+----------------
+list
+dict
+set
+
+=========================================================
+5. LIST INTERNALS
+=========================================================
+
+Purpose:
+Dynamic Array
+
+Example:
+
+numbers = [1,2,3]
+
+Internally:
+
++-------+
+| ptr   |
+| ptr   |
+| ptr   |
++-------+
+
+List stores references to objects.
+
+Actual values stored elsewhere.
+
+Benefits:
+---------
+append()
+insert()
+remove()
+pop()
+
+All possible because list is mutable.
+
+Python allocates extra space internally.
+
+This is called:
+
+Over-allocation
+
+Reason:
+Fast append operations.
+
+Complexity:
+-----------
+Access: O(1)
+Append: O(1) Average
+Insert: O(n)
+Delete: O(n)
+
+=========================================================
+6. TUPLE INTERNALS
+=========================================================
+
+Purpose:
+Fixed-size immutable sequence.
+
+Example:
+
+t = (1,2,3)
+
+Internally:
+
++-------+
+| ptr   |
+| ptr   |
+| ptr   |
++-------+
+
+Cannot grow.
+
+Advantages:
+-----------
+Less memory
+Faster iteration
+Hashable
+
+Complexity:
+-----------
+Access: O(1)
+
+Interview Question:
+-------------------
+
+Why is tuple faster than list?
+
+Answer:
+- Immutable
+- Smaller memory footprint
+- No resizing operations
+
+=========================================================
+7. HASHING
+=========================================================
+
+Hashing converts an object into an integer value.
+
+Example:
+
+hash("surya")
+
+Output:
+
+823748273847
+
+Requirements:
+-------------
+Object must be hashable.
+
+Hashable Types:
+---------------
+int
+str
+tuple
+frozenset
+
+Not Hashable:
+-------------
+list
+dict
+set
+
+Example:
+
+d = {
+    [1,2]: "hello"
+}
+
+Result:
+
+TypeError:
+unhashable type: list
+
+=========================================================
+8. DICTIONARY INTERNALS
+=========================================================
+
+Dictionary is implemented using:
+
+HASH TABLE
+
+Example:
+
+employee = {
+   "id":1,
+   "name":"surya"
+}
+
+Memory Concept:
+
+Bucket Array
+
+0
+1
+2
+3
+4 --> ("id",1)
+5
+6
+7 --> ("name","surya")
+
+Lookup Process:
+
+employee["name"]
+
+Step 1:
+hash("name")
+
+Step 2:
+Find bucket
+
+Step 3:
+Return value
+
+Complexity:
+-----------
+Average : O(1)
+Worst   : O(n)
+
+Why Fast?
+----------
+Hash Table Lookup
+
+=========================================================
+9. DICTIONARY COLLISIONS
+=========================================================
+
+Two keys may generate the same bucket.
+
+Example:
+
+hash(key1)
+hash(key2)
+
+Both map to bucket 4.
+
+This is called:
+
+Collision
+
+Python resolves collisions internally.
+
+Interview Topic:
+----------------
+
+Hash Tables
+Collisions
+Open Addressing
+
+=========================================================
+10. SET INTERNALS
+=========================================================
+
+Set is also implemented using:
+
+HASH TABLE
+
+Example:
+
+s = {1,2,3}
+
+Lookup:
+
+3 in s
+
+Complexity:
+
+O(1)
+
+Compare:
+
+3 in [1,2,3]
+
+Complexity:
+
+O(n)
+
+Why Use Set?
+
+- Remove duplicates
+- Fast membership testing
+
+=========================================================
+11. STRING INTERNALS
+=========================================================
+
+Strings are immutable.
+
+Example:
+
+name = "surya"
+
+Invalid:
+
+name[0] = "S"
+
+Result:
+
+TypeError
+
+Correct:
+
+name = "Surya"
+
+A new object is created.
+
+Benefits:
+---------
+Thread Safety
+Hashability
+Optimization
+
+=========================================================
+12. STRING INTERNING
+=========================================================
+
+Optimization Technique
+
+Example:
+
+a = "hello"
+b = "hello"
+
+print(id(a))
+print(id(b))
+
+Often same object.
+
+Memory:
+
+      a
+       \
+        \
+        "hello"
+        /
+       /
+      b
+
+Benefits:
+---------
+Less Memory
+Faster Comparisons
+
+=========================================================
+13. INTEGER CACHING
+=========================================================
+
+Python caches small integers.
+
+Range:
+
+-5 to 256
+
+Example:
+
+a = 100
+b = 100
+
+a is b
+
+Output:
+
+True
+
+Because same cached object used.
+
+=========================================================
+14. MEMORY FOOTPRINT
+=========================================================
+
+Check memory usage:
+
+import sys
+
+sys.getsizeof([])
+
+sys.getsizeof(())
+
+Tuple consumes less memory.
+
+Reason:
+-------
+Fixed Size
+
+List consumes more memory.
+
+Reason:
+-------
+Over-allocation
+
+=========================================================
+15. SHALLOW COPY
+=========================================================
+
+import copy
+
+a = [[1,2],[3,4]]
+
+b = copy.copy(a)
+
+Result:
+
+Outer list copied
+Inner objects shared
+
+Memory:
+
+a ---> [*] ---> [1,2]
+      [*] ---> [3,4]
+
+b ---> [*] ---> [1,2]
+      [*] ---> [3,4]
+
+Danger:
+
+Changes inside nested objects affect both.
+
+=========================================================
+16. DEEP COPY
+=========================================================
+
+import copy
+
+a = [[1,2],[3,4]]
+
+b = copy.deepcopy(a)
+
+Result:
+
+Everything duplicated.
+
+Memory:
+
+a ---> [*] ---> [1,2]
+      [*] ---> [3,4]
+
+b ---> [*] ---> [1,2]
+      [*] ---> [3,4]
+
+Completely independent.
+
+=========================================================
+17. PYTHON DATA ENGINEERING USAGE
+=========================================================
+
+Dictionary
+----------
+JSON Records
+API Responses
+Kafka Messages
+
+Example:
+
+{
+  "customer_id":101,
+  "amount":500
+}
+
+Maps to Python Dict.
+
+List
+----
+Rows of Data
+Collections
+
+Tuple
+-----
+Immutable Configurations
+Coordinates
+
+Set
+---
+Duplicate Removal
+Membership Checks
+
+=========================================================
+18. FAANG INTERVIEW REVISION
+=========================================================
+
+Must Master:
+
+✓ Object Model
+✓ References
+✓ Reference Counting
+✓ Garbage Collection
+✓ Mutability
+✓ List Internals
+✓ Tuple Internals
+✓ Dictionary Internals
+✓ Hash Tables
+✓ Hashing
+✓ String Immutability
+✓ String Interning
+✓ Integer Caching
+✓ Set Internals
+✓ Shallow Copy
+✓ Deep Copy
+✓ Time Complexity
+
+=========================================================
+KEY COMPLEXITIES
+=========================================================
+
+LIST
+----
+Access      O(1)
+Append      O(1)
+Insert      O(n)
+Delete      O(n)
+
+DICT
+----
+Lookup      O(1)
+Insert      O(1)
+Delete      O(1)
+
+SET
+---
+Lookup      O(1)
+Insert      O(1)
+
+=========================================================
+END OF NOTES
+=========================================================

@@ -1,0 +1,273 @@
+=================================================
+SQL DATA TYPES NOTES - FAANG DATA ENGINEER
+=================================================
+
+1. INT
+-------------------------------------------------
+Purpose:
+Stores whole numbers.
+
+Syntax:
+INT
+
+Examples:
+1
+100
+-50
+
+Use Cases:
+- Employee ID
+- Product ID
+- Count values
+
+Range:
+-2,147,483,648 to 2,147,483,647
+
+Example:
+CREATE TABLE employee (
+    id INT
+);
+
+=================================================
+
+2. BIGINT
+-------------------------------------------------
+Purpose:
+Stores very large whole numbers.
+
+Syntax:
+BIGINT
+
+Examples:
+9999999999999
+
+Use Cases:
+- Billions of records
+- Large transaction IDs
+- Data warehouse keys
+
+Range:
+Approximately ±9 Quintillion
+
+Interview:
+Use BIGINT when INT may overflow.
+
+=================================================
+
+3. DECIMAL
+-------------------------------------------------
+Purpose:
+Stores exact decimal values.
+
+Syntax:
+DECIMAL(10,2)
+
+Meaning:
+10 = Total digits
+2  = Digits after decimal
+
+Examples:
+1000.50
+12345.99
+
+Use Cases:
+- Salary
+- Financial data
+- Currency values
+
+Example:
+salary DECIMAL(10,2)
+
+Important:
+Use DECIMAL for money.
+
+=================================================
+
+4. FLOAT
+-------------------------------------------------
+Purpose:
+Stores approximate decimal values.
+
+Syntax:
+FLOAT
+
+Examples:
+3.14159265
+12.56789
+
+Use Cases:
+- Scientific calculations
+- Measurements
+- Analytics
+
+Important:
+FLOAT may lose precision.
+
+Example:
+0.1 + 0.2 may not exactly equal 0.3
+
+Interview:
+FLOAT   = Approximate
+DECIMAL = Exact
+
+=================================================
+
+5. CHAR
+-------------------------------------------------
+Purpose:
+Stores fixed-length strings.
+
+Syntax:
+CHAR(10)
+
+Example:
+Store:
+ABC
+
+Actually Stored:
+ABC_______
+
+Use Cases:
+- Country Codes
+- Fixed length values
+
+Example:
+country_code CHAR(3)
+
+Interview:
+CHAR always reserves the full size.
+
+=================================================
+
+6. VARCHAR
+-------------------------------------------------
+Purpose:
+Stores variable-length strings.
+
+Syntax:
+VARCHAR(100)
+
+Examples:
+Surya
+Tiger Analytics
+
+Use Cases:
+- Names
+- Emails
+- Addresses
+
+Example:
+name VARCHAR(100)
+
+Interview:
+VARCHAR stores only required space.
+
+=================================================
+
+7. DATE
+-------------------------------------------------
+Purpose:
+Stores only date.
+
+Syntax:
+DATE
+
+Example:
+2026-06-11
+
+Use Cases:
+- Date of Birth
+- Joining Date
+- Order Date
+
+Example:
+joining_date DATE
+
+=================================================
+
+8. DATETIME
+-------------------------------------------------
+Purpose:
+Stores date and time.
+
+Syntax:
+DATETIME
+
+Example:
+2026-06-11 15:30:45
+
+Use Cases:
+- Audit Logs
+- Transactions
+- Event Tracking
+
+Example:
+created_at DATETIME
+
+=================================================
+
+9. BIT
+-------------------------------------------------
+Purpose:
+Stores Boolean values.
+
+Syntax:
+BIT
+
+Values:
+0 = False
+1 = True
+
+Example:
+is_active BIT
+
+Use Cases:
+- Active Users
+- Feature Flags
+- Soft Deletes
+
+=================================================
+
+FAANG DATA ENGINEER TABLE EXAMPLE
+=================================================
+
+CREATE TABLE employee (
+    emp_id BIGINT,
+    emp_name VARCHAR(100),
+    salary DECIMAL(10,2),
+    joining_date DATE,
+    created_at DATETIME,
+    is_active BIT
+);
+
+Reason:
+emp_id       -> BIGINT
+emp_name     -> VARCHAR
+salary       -> DECIMAL
+joining_date -> DATE
+created_at   -> DATETIME
+is_active    -> BIT
+
+=================================================
+
+INTERVIEW REVISION
+=================================================
+
+1. INT vs BIGINT
+   - Number size
+
+2. DECIMAL vs FLOAT
+   - Exact vs Approximate
+
+3. CHAR vs VARCHAR
+   - Fixed vs Variable length
+
+4. DATE vs DATETIME
+   - Date only vs Date and Time
+
+5. BIT
+   - True/False values
+
+=================================================
+END OF NOTES
+=================================================
