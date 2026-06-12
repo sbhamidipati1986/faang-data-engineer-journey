@@ -1,0 +1,259 @@
+PYTHON DAY 3 - OPERATORS NOTES
+
+========================================
+
+1. WHAT ARE OPERATORS?
+   ========================================
+
+Operators are symbols used to perform operations on variables and values.
+
+Examples:
+
+* Addition
+* Comparison
+* Logical evaluation
+* Assignment
+* Membership checking
+
+Operators are heavily used in:
+
+* Data validation
+* ETL transformations
+* Data filtering
+* Business rule implementation
+* Spark and PySpark transformations
+
+========================================
+2. ARITHMETIC OPERATORS
+=======================
+
+Used for mathematical calculations.
+
+Operators:
+
+* Addition
+
+- Subtraction
+
+* Multiplication
+  /   Division
+  //  Floor Division
+  %   Modulus (Remainder)
+  **  Exponent (Power)
+
+Use Cases:
+
+* Salary calculations
+* Revenue calculations
+* Percentage calculations
+* Partition calculations
+
+Examples:
+Monthly Salary -> Annual Salary
+Total Amount -> Tax Calculation
+Partition Number -> Modulus Operation
+
+========================================
+3. COMPARISON OPERATORS
+=======================
+
+Used to compare values.
+
+Operators:
+
+==   Equal To
+!=   Not Equal To
+
+> Greater Than
+> <    Less Than
+> =   Greater Than or Equal To
+> <=   Less Than or Equal To
+
+Result:
+Always returns True or False.
+
+Use Cases:
+
+* Salary > 50000
+* Age >= 18
+* Order Amount <= 1000
+
+========================================
+4. LOGICAL OPERATORS
+====================
+
+Used to combine multiple conditions.
+
+Operators:
+
+and
+or
+not
+
+Examples:
+
+Salary > 50000 AND City = Hyderabad
+
+Salary > 50000 OR Department = IT
+
+NOT Active
+
+Use Cases:
+
+* Employee eligibility checks
+* Data validation rules
+* Record filtering
+
+========================================
+5. ASSIGNMENT OPERATORS
+=======================
+
+Used to assign or update values.
+
+Operators:
+
+=
++=
+-=
+*=
+/=
+//=
+%=
+
+Examples:
+
+salary += bonus
+count += 1
+
+Use Cases:
+
+* Counters
+* Running totals
+* Aggregations
+
+========================================
+6. MEMBERSHIP OPERATORS
+=======================
+
+Used to check whether a value exists in a collection.
+
+Operators:
+
+in
+not in
+
+Examples:
+
+IT in departments
+
+Finance not in departments
+
+Use Cases:
+
+* Validate departments
+* Check allowed values
+* Data quality checks
+
+========================================
+7. IDENTITY OPERATORS
+=====================
+
+Used to compare object identity.
+
+Operators:
+
+is
+is not
+
+Important:
+
+== compares values
+
+is compares memory references
+
+Examples:
+
+Two variables may contain the same value
+but reference different objects.
+
+Use Cases:
+
+* Object comparison
+* Python internals
+* Interview questions
+
+========================================
+8. OPERATOR PRECEDENCE
+======================
+
+Order of execution:
+
+1. Parentheses ()
+2. Exponent **
+3. Multiplication/Division
+4. Addition/Subtraction
+5. Comparison Operators
+6. Logical Operators
+
+Always use parentheses for clarity.
+
+========================================
+9. DATA ENGINEERING APPLICATIONS
+================================
+
+Operators are used in:
+
+* ETL pipelines
+* Data transformations
+* Data validation
+* Filtering records
+* Aggregations
+* Spark transformations
+* PySpark DataFrames
+* SQL WHERE clause logic
+
+Examples:
+
+salary > 50000
+
+city == Hyderabad
+
+department in approved_departments
+
+========================================
+10. INTERVIEW POINTS
+====================
+
+Know the difference between:
+
+== vs is
+
+/ vs //
+
+and vs or
+
+in vs not in
+
+Assignment vs Comparison
+
+Common Questions:
+
+1. Difference between == and is
+2. What does % return?
+3. Difference between / and //
+4. How does operator precedence work?
+5. What is the use of membership operators?
+
+========================================
+SUMMARY
+=======
+
+Arithmetic Operators
+Comparison Operators
+Logical Operators
+Assignment Operators
+Membership Operators
+Identity Operators
+
+These form the foundation for Python programming,
+PySpark transformations, and Data Engineering workflows.
