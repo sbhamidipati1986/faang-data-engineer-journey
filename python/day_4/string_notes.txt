@@ -1,0 +1,261 @@
+Day 4 Python Notes - Strings
+Date: 2026-06-13
+
+Topic:
+Python string operations.
+
+String used:
+
+text = "  Data Engineering with Python and Spark  "
+
+Note:
+In practice, use variable name text instead of str.
+str is a built-in Python type, so it is better not to use str as a variable name.
+
+
+1. Remove spaces from both sides
+
+Code:
+
+text.strip()
+
+Output:
+
+Data Engineering with Python and Spark
+
+Meaning:
+strip() removes leading and trailing spaces.
+
+
+2. Convert to lowercase
+
+Code:
+
+text.strip().lower()
+
+Output:
+
+data engineering with python and spark
+
+Meaning:
+lower() converts all characters to lowercase.
+
+
+3. Convert to uppercase
+
+Code:
+
+text.strip().upper()
+
+Output:
+
+DATA ENGINEERING WITH PYTHON AND SPARK
+
+Meaning:
+upper() converts all characters to uppercase.
+
+
+4. Replace text
+
+Code:
+
+text.strip().replace("Python", "PySpark")
+
+Output:
+
+Data Engineering with PySpark and Spark
+
+Meaning:
+replace(old_value, new_value) replaces matching text.
+
+
+5. Split words into a list
+
+Code:
+
+text.strip().split(" ")
+
+Output:
+
+['Data', 'Engineering', 'with', 'Python', 'and', 'Spark']
+
+Meaning:
+split(" ") breaks a string into a list using space as separator.
+
+
+6. Join words with hyphen
+
+Code:
+
+"-".join(text.strip().split(" "))
+
+Output:
+
+Data-Engineering-with-Python-and-Spark
+
+Meaning:
+join() combines list elements into one string using the given separator.
+
+
+7. Check if string contains Spark
+
+Code:
+
+"Spark" in text
+
+Output:
+
+True
+
+Meaning:
+in checks whether a substring exists inside a string.
+
+
+8. Print first 4 characters
+
+Code:
+
+text.strip()[0:4]
+
+Output:
+
+Data
+
+Meaning:
+String slicing starts from index 0.
+[0:4] returns characters from index 0 to index 3.
+
+
+9. Print last 5 characters
+
+Code:
+
+text.strip()[-5:]
+
+Output:
+
+Spark
+
+Meaning:
+Negative index starts from the end.
+[-5:] returns the last 5 characters.
+
+
+10. Use f-string
+
+Code:
+
+topic = " ".join(text.strip().split(" ")[0:2])
+print(f"Topic is {topic}")
+
+Output:
+
+Topic is Data Engineering
+
+Meaning:
+f-string is used to insert variable values inside a string.
+
+
+11. Final Code Practiced
+
+text = "  Data Engineering with Python and Spark  "
+
+print("Remove spaces from both sides")
+print(text.strip())
+
+print("Convert to lowercase")
+print(text.strip().lower())
+
+print("Convert to uppercase")
+print(text.strip().upper())
+
+print("Replace Python with PySpark")
+print(text.strip().replace("Python", "PySpark"))
+
+print("Split words into a list")
+print(text.strip().split(" "))
+
+print("Join words with '-'")
+print("-".join(text.strip().split(" ")))
+
+print("Check if string contains 'Spark'")
+print("Spark" in text)
+
+print("Print first 4 characters")
+print(text.strip()[0:4])
+
+print("Print last 5 characters")
+print(text.strip()[-5:])
+
+print("Use f-string to print: Topic is Data Engineering")
+topic = " ".join(text.strip().split(" ")[0:2])
+print(f"Topic is {topic}")
+
+
+12. Output
+
+Remove spaces from both sides
+Data Engineering with Python and Spark
+
+Convert to lowercase
+data engineering with python and spark
+
+Convert to uppercase
+DATA ENGINEERING WITH PYTHON AND SPARK
+
+Replace Python with PySpark
+Data Engineering with PySpark and Spark
+
+Split words into a list
+['Data', 'Engineering', 'with', 'Python', 'and', 'Spark']
+
+Join words with '-'
+Data-Engineering-with-Python-and-Spark
+
+Check if string contains 'Spark'
+True
+
+Print first 4 characters
+Data
+
+Print last 5 characters
+Spark
+
+Use f-string to print: Topic is Data Engineering
+Topic is Data Engineering
+
+
+13. Interview Explanation
+
+Question:
+What are common Python string operations?
+
+Answer:
+Common Python string operations include strip for removing spaces, lower and upper for case conversion, replace for replacing text, split for converting a string into a list, join for converting a list into a string, in for checking substring existence, slicing for extracting characters, and f-strings for formatted output.
+
+
+14. Data Engineering Usage
+
+String operations are useful in data engineering for:
+
+- Cleaning column values
+- Removing extra spaces
+- Standardizing case
+- Parsing file names
+- Splitting delimited fields
+- Creating dynamic paths
+- Formatting log messages
+- Validating text values
+
+
+15. Completion
+
+[x] strip() practiced
+[x] lower() practiced
+[x] upper() practiced
+[x] replace() practiced
+[x] split() practiced
+[x] join() practiced
+[x] substring check using in practiced
+[x] slicing practiced
+[x] f-string practiced
