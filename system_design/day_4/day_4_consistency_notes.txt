@@ -1,0 +1,127 @@
+Day 4 System Design Notes - Consistency
+Date: 2026-06-13
+
+1. What is Consistency?
+
+Consistency means that after data is written, reads should return the correct/latest value depending on the system guarantee.
+
+Example:
+Account balance = 1000
+User transfers 500
+Correct new balance = 500
+
+If another service immediately reads 500, that is strong consistency.
+If another service temporarily reads 1000 and later reads 500, that is eventual consistency.
+
+
+2. Strong Consistency
+
+Strong consistency means every read returns the latest committed write.
+
+Examples:
+- Bank balance
+- Payment status
+- Stock trading
+- Inventory checkout
+- Seat booking
+- Order confirmation
+
+Interview point:
+For money, orders, and booking systems, strong consistency is preferred because stale reads can cause incorrect decisions.
+
+
+3. Eventual Consistency
+
+Eventual consistency means replicas may temporarily show old data, but after some time all replicas converge to the same value.
+
+Examples:
+- Social media likes
+- Profile photo update
+- Analytics dashboard
+- Search index
+- Recommendation feed
+- Log processing
+
+Interview point:
+For analytics, feeds, logs, and search indexing, eventual consistency is acceptable because small delay is tolerable.
+
+
+4. Read-after-write Consistency
+
+Read-after-write consistency means after I write something, I should immediately see my own write.
+
+Example:
+I create a post.
+I should see my post immediately.
+Other users may see it slightly later.
+
+
+5. PostgreSQL Consistency
+
+PostgreSQL with a single primary gives strong consistency for writes and reads from primary.
+
+In primary-replica setup:
+- Primary accepts writes
+- Replica follows primary
+- Replica can lag
+
+Read from primary = latest data
+Read from replica = may be slightly stale
+
+
+6. Cassandra Consistency
+
+Cassandra can tune consistency using consistency levels.
+
+Common levels:
+ONE
+QUORUM
+ALL
+
+Meaning:
+ONE = faster, more available, weaker consistency
+QUORUM = balanced
+ALL = strongest, but less available
+
+
+7. Data Engineering Example
+
+Pipeline:
+
+PostgreSQL -> Debezium -> Kafka -> Data Lake -> Dashboard
+
+Source PostgreSQL may be strongly consistent.
+Downstream dashboard is eventually consistent due to pipeline latency.
+
+Important point:
+In CDC pipelines, the source database may provide strong consistency, but downstream analytics systems are often eventually consistent because of Debezium, Kafka, and consumer processing delay.
+
+
+8. Strong vs Eventual Consistency
+
+Use case                    Consistency choice
+------------------------------------------------
+Bank balance                Strong consistency
+Payment status              Strong consistency
+Order checkout              Strong consistency
+Seat booking                Strong consistency
+Profile photo               Eventual consistency
+Search index                Eventual consistency
+Analytics dashboard         Eventual consistency
+Logs and metrics            Eventual consistency
+Recommendation feed         Eventual consistency
+
+
+9. Interview Answer
+
+Consistency defines what data a read returns after a write. In strong consistency, every read returns the latest committed value. This is important for financial systems, payments, bookings, and inventory. In eventual consistency, replicas may temporarily return old values but converge later. This is acceptable for analytics, feeds, search, logs, and recommendations. In data engineering pipelines, source systems may be strongly consistent, but downstream warehouses or dashboards are usually eventually consistent because of ingestion and processing delay.
+
+
+10. Completion
+
+[x] Strong consistency understood
+[x] Eventual consistency understood
+[x] Read-after-write consistency understood
+[x] PostgreSQL primary-replica consistency connected
+[x] Cassandra consistency levels connected
+[x] CDC pipeline consistency understood
