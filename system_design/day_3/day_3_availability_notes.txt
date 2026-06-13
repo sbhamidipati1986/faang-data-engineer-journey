@@ -1,0 +1,581 @@
+Day 3 System Design Notes - Availability 
+
+Date: 2026-06-12 
+
+
+
+1. What is Availability?
+
+
+
+Availability means the system continues to respond to user requests even when some components fail.
+
+
+
+Simple meaning:
+
+System is up and usable.
+
+
+
+Example:
+
+If one database replica or server goes down, the application should still respond using another healthy node.
+
+
+
+
+
+2. Availability in CAP Theorem
+
+
+
+CAP means:
+
+Consistency
+
+Availability
+
+Partition Tolerance
+
+
+
+During a network partition, a distributed system must choose between:
+
+- Consistency
+
+- Availability
+
+
+
+Availability means:
+
+Every request receives a response, even if the response may not contain the latest data.
+
+
+
+Important:
+
+Availability does not always mean the data is latest.
+
+It means the system is still responding.
+
+
+
+
+
+3. Simple Example
+
+
+
+Imagine 3 database nodes:
+
+
+
+Node 1
+
+Node 2
+
+Node 3
+
+
+
+If Node 2 goes down, users should still be able to read/write using Node 1 or Node 3.
+
+
+
+That is availability.
+
+
+
+
+
+4. High Availability
+
+
+
+High Availability means designing systems to avoid downtime.
+
+
+
+Common techniques:
+
+- Multiple servers
+
+- Load balancer
+
+- Replication
+
+- Failover
+
+- Health checks
+
+- Auto-restart
+
+- Multi-zone deployment
+
+- Backups
+
+- Monitoring and alerts
+
+
+
+
+
+5. Load Balancer and Availability
+
+
+
+A load balancer improves availability by sending traffic only to healthy servers.
+
+
+
+Example:
+
+
+
+User Request
+
+     |
+
+     v
+
+Load Balancer
+
+     |
+
+     +--> Server 1
+
+     +--> Server 2
+
+     +--> Server 3
+
+
+
+If Server 1 fails, load balancer sends traffic to Server 2 and Server 3.
+
+
+
+
+
+6. Replication and Availability
+
+
+
+Replication means keeping copies of data on multiple nodes.
+
+
+
+Example:
+
+Primary database
+
+Replica 1
+
+Replica 2
+
+
+
+If one replica fails, reads can continue from another replica.
+
+
+
+If primary fails, a replica can be promoted as new primary.
+
+
+
+This improves availability.
+
+
+
+
+
+7. PostgreSQL Availability Example
+
+
+
+In the PostgreSQL lab:
+
+
+
+pg-primary
+
+pg-replica1
+
+
+
+Primary accepted writes.
+
+Replica copied data from primary.
+
+
+
+When primary stopped, replica was promoted.
+
+
+
+Command used:
+
+
+
+pg_ctl promote
+
+
+
+After promotion:
+
+
+
+pg_is_in_recovery() = false
+
+
+
+Meaning:
+
+Replica became writable primary.
+
+
+
+This is a high availability concept.
+
+
+
+
+
+8. Cassandra Availability Example
+
+
+
+Cassandra is designed for high availability.
+
+
+
+Data is replicated across multiple nodes.
+
+
+
+If one node goes down, other nodes can still respond.
+
+
+
+Example:
+
+Replication factor = 3
+
+
+
+Data is stored on 3 nodes.
+
+
+
+If 1 node fails, the system can still serve requests from remaining nodes.
+
+
+
+This is why Cassandra is often considered AP in CAP.
+
+
+
+
+
+9. Availability vs Consistency
+
+
+
+Strong consistency:
+
+- Latest data is guaranteed
+
+- May reject requests if latest data cannot be confirmed
+
+
+
+High availability:
+
+- System keeps responding
+
+- May return stale data in some cases
+
+
+
+Example:
+
+Banking system prefers consistency.
+
+Social media feed prefers availability.
+
+
+
+Banking:
+
+Better to reject transaction than show wrong balance.
+
+
+
+Social media:
+
+Better to show slightly old likes than show an error page.
+
+
+
+
+
+10. Availability in Data Engineering
+
+
+
+Availability is important for:
+
+- Kafka brokers
+
+- Airflow scheduler
+
+- Databases
+
+- Spark clusters
+
+- Data lake storage
+
+- APIs
+
+- Dashboards
+
+
+
+If a data pipeline depends on only one service and that service fails, the pipeline stops.
+
+
+
+To improve availability:
+
+- Run multiple workers
+
+- Use retries
+
+- Use queues like Kafka
+
+- Use replicas
+
+- Use checkpointing
+
+- Use monitoring
+
+- Use alerting
+
+- Avoid single point of failure
+
+
+
+
+
+11. Kafka Availability Example
+
+
+
+Kafka improves availability using:
+
+- Multiple brokers
+
+- Topic partitions
+
+- Replication factor
+
+- Leader and follower replicas
+
+
+
+Example:
+
+Topic has 3 partitions.
+
+Replication factor is 3.
+
+
+
+If one broker fails, another replica can serve as leader.
+
+
+
+This keeps Kafka available.
+
+
+
+
+
+12. Airflow Availability Example
+
+
+
+Airflow availability depends on:
+
+- Scheduler
+
+- Metadata database
+
+- Workers
+
+- Executor
+
+- Queue or broker
+
+
+
+If scheduler fails, DAG scheduling stops.
+
+If worker fails, tasks can be retried on another worker.
+
+If metadata database fails, Airflow cannot operate properly.
+
+
+
+To improve availability:
+
+- Run scheduler reliably
+
+- Use retries
+
+- Use multiple workers
+
+- Monitor failed DAGs
+
+- Keep metadata DB highly available
+
+
+
+
+
+13. Availability Metrics
+
+
+
+Common metrics:
+
+- Uptime
+
+- Error rate
+
+- Latency
+
+- Failed requests
+
+- Retry count
+
+- Health check status
+
+- Service response time
+
+
+
+Example:
+
+99.9% availability means the system is available most of the time, but small downtime is possible.
+
+
+
+
+
+14. Interview Explanation
+
+
+
+Question:
+
+What is availability in system design?
+
+
+
+Answer:
+
+Availability means the system continues to respond to requests even when some components fail. It is achieved using redundancy, replication, load balancing, failover, retries, and health checks. In distributed systems, availability may sometimes require accepting stale data during failures. For systems like social feeds, logs, and analytics, high availability is often more important than strict consistency. For financial systems, consistency is usually preferred over availability during conflicts.
+
+
+
+
+
+15. Data Engineering Interview Answer
+
+
+
+In data engineering, availability means pipelines and services continue operating despite failures. For example, Kafka uses replication across brokers, Airflow uses retries and workers, and databases use replicas and failover. A highly available pipeline avoids single points of failure and uses monitoring, retries, checkpointing, and alerting to recover from failures.
+
+
+
+
+
+16. Availability vs Fault Tolerance
+
+
+
+Availability:
+
+System is reachable and responding.
+
+
+
+Fault tolerance:
+
+System continues working even after failure.
+
+
+
+Example:
+
+If one worker fails and another worker continues processing, the system is fault tolerant and available.
+
+
+
+
+
+17. Availability vs Reliability
+
+
+
+Availability:
+
+Is the system up right now?
+
+
+
+Reliability:
+
+Does the system work correctly over time?
+
+
+
+A system can be available but unreliable if it responds with many errors.
+
+
+
+
+
+18. Important One-Line Summary
+
+
+
+Availability means the system keeps serving requests even when part of the system fails.
+
+
+
+
+
+19. Completion
+
+
+
+[x] Availability understood
+
+[x] High availability understood
+
+[x] Load balancer availability understood
+
+[x] Replication availability understood
+
+[x] PostgreSQL failover connected
+
+[x] Cassandra availability connected
+
+[x] Kafka availability connected
+
+[x] Airflow availability connected
+
+[x] Data engineering availability interview answer prepared
