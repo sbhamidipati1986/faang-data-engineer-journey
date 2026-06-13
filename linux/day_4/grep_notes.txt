@@ -1,0 +1,268 @@
+Day 4 Linux Notes - grep
+Date: 2026-06-13
+
+Topic:
+grep command for searching text in files and logs.
+
+1. What is grep?
+
+grep is used to search text patterns inside files.
+
+In data engineering, grep is very useful for checking logs.
+
+Examples:
+- Search ERROR in pipeline logs
+- Search failed jobs
+- Search timeout messages
+- Search exceptions
+- Search Kafka/Postgres/Airflow errors
+
+
+2. Sample log file
+
+File:
+~/faang/linux/day_4/app.log
+
+Sample content:
+
+INFO pipeline started
+ERROR database connection failed
+INFO retrying connection
+WARN slow query detected
+ERROR kafka producer failed
+INFO pipeline completed
+
+
+3. Case-sensitive search
+
+Command:
+
+grep "info" app.log
+
+Output:
+No output
+
+Reason:
+Linux grep is case-sensitive by default.
+The file contains INFO in uppercase, not info in lowercase.
+
+
+4. Search exact uppercase text
+
+Command:
+
+grep "INFO" app.log
+
+Output:
+
+INFO pipeline started
+INFO retrying connection
+INFO pipeline completed
+
+
+5. Case-insensitive search
+
+Command:
+
+grep -i "info" app.log
+
+Output:
+
+INFO pipeline started
+INFO retrying connection
+INFO pipeline completed
+
+Meaning:
+-i means ignore case.
+
+
+6. Search ERROR lines
+
+Command:
+
+grep "ERROR" app.log
+
+Output:
+
+ERROR database connection failed
+ERROR kafka producer failed
+
+
+7. Case-insensitive ERROR search
+
+Command:
+
+grep -i "error" app.log
+
+Output:
+
+ERROR database connection failed
+ERROR kafka producer failed
+
+
+8. Show line numbers
+
+Command:
+
+grep -n -i "error" app.log
+
+Output:
+
+2:ERROR database connection failed
+5:ERROR kafka producer failed
+
+Meaning:
+-n shows line number.
+
+
+9. Exclude matching lines
+
+Command:
+
+grep -n -i -v "info" app.log
+
+Output:
+
+2:ERROR database connection failed
+4:WARN slow query detected
+5:ERROR kafka producer failed
+
+Meaning:
+-v means show lines that do not match the pattern.
+
+This command shows all non-INFO lines.
+
+
+10. Count matching lines
+
+Command:
+
+grep -i -c "info" app.log
+
+Output:
+
+3
+
+Meaning:
+-c returns only the count of matching lines.
+
+
+11. Count non-matching lines
+
+Command:
+
+grep -i -v -c "info" app.log
+
+Output:
+
+3
+
+Meaning:
+There are 3 lines that are not INFO lines.
+
+
+12. Important note about -c and -n
+
+Command:
+
+grep -n -i -v -c "info" app.log
+
+Output:
+
+3
+
+Explanation:
+-c means count only.
+When -c is used, grep prints only the count.
+So -n does not show line numbers here.
+
+Better command to see line numbers:
+
+grep -n -i -v "info" app.log
+
+Better command to count:
+
+grep -i -v -c "info" app.log
+
+
+13. Search multiple patterns
+
+Command:
+
+grep -i "database\|kafka" app.log
+
+Expected output:
+
+ERROR database connection failed
+ERROR kafka producer failed
+
+Meaning:
+\| works like OR.
+
+Search database OR kafka.
+
+
+14. Production-style log search
+
+Command:
+
+grep -n -i "error\|warn\|failed" app.log
+
+Expected output:
+
+2:ERROR database connection failed
+4:WARN slow query detected
+5:ERROR kafka producer failed
+
+Meaning:
+Search all important failure keywords:
+- error
+- warn
+- failed
+
+
+15. Common grep options
+
+-i  = ignore case
+-n  = show line number
+-v  = exclude matching lines
+-c  = count matching lines
+
+
+16. Data Engineering Usage
+
+In production, when a pipeline fails, useful grep commands are:
+
+grep -i "error" pipeline.log
+grep -i "failed" pipeline.log
+grep -i "timeout" pipeline.log
+grep -i "exception" pipeline.log
+grep -n -i "error\|failed\|timeout\|exception" pipeline.log
+
+For Docker logs:
+
+docker logs container_name | grep -i "error"
+
+Example:
+
+docker logs pg-primary | grep -i "error"
+
+
+17. Interview Explanation
+
+Question:
+How do you debug logs in Linux?
+
+Answer:
+I usually start by checking application or container logs. I use grep to search for keywords such as ERROR, WARN, failed, timeout, or exception. I use -i for case-insensitive search and -n to get line numbers. If I want to count failures, I use -c. This helps quickly identify where the issue happened in large log files.
+
+
+18. Completion
+
+[x] grep basic search practiced
+[x] grep case-sensitive behavior understood
+[x] grep -i practiced
+[x] grep -n practiced
+[x] grep -v practiced
+[x] grep -c practiced
+[x] production-style log search understood

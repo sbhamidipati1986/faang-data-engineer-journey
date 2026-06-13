@@ -1,0 +1,6 @@
+INFO pipeline started
+ERROR database connection failed
+INFO retrying connection
+WARN slow query detected
+ERROR kafka producer failed
+INFO pipeline completed
