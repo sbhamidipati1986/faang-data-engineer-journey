@@ -1,0 +1,412 @@
+LINUX PERMISSIONS - DEEP DIVE NOTES
+
+========================================
+
+1. WHY PERMISSIONS MATTER
+   ========================================
+
+Linux permissions control who can:
+
+* Read files
+* Modify files
+* Execute programs
+* Create files
+* Delete files
+* Access directories
+
+Permissions are critical in:
+
+* Airflow
+* Spark
+* Hadoop
+* Docker
+* Kubernetes
+* Production Servers
+
+========================================
+2. UNDERSTANDING ls -l OUTPUT
+=============================
+
+Example:
+
+drwxr-xr-x
+
+Breakdown:
+
+d | rwx | r-x | r-x
+
+```
+  Owner  Group  Others
+```
+
+========================================
+3. FIRST CHARACTER
+==================
+
+d  -> Directory
+
+* -> Regular File
+  l  -> Symbolic Link
+
+Examples:
+
+drwxr-xr-x   Directory
+-rw-r--r--  File
+lrwxrwxrwx  Symlink
+
+========================================
+4. PERMISSION GROUPS
+====================
+
+rwx r-x r-x
+
+Three permission groups:
+
+1. Owner
+2. Group
+3. Others
+
+Example:
+
+rwx | r-x | r-x
+
+Owner:
+Read
+Write
+Execute
+
+Group:
+Read
+Execute
+
+Others:
+Read
+Execute
+
+========================================
+5. READ PERMISSION (r)
+======================
+
+Value = 4
+
+For Files:
+
+* Read file contents
+
+For Directories:
+
+* List directory contents
+
+Example:
+
+ls directory_name
+
+========================================
+6. WRITE PERMISSION (w)
+=======================
+
+Value = 2
+
+For Files:
+
+* Modify file contents
+
+For Directories:
+
+* Create files
+* Delete files
+* Rename files
+
+Important:
+
+Creating a file requires write permission
+on the directory.
+
+========================================
+7. EXECUTE PERMISSION (x)
+=========================
+
+Value = 1
+
+For Files:
+
+* Execute program or script
+
+For Directories:
+
+* Enter directory
+
+Example:
+
+cd directory_name
+
+requires execute permission.
+
+========================================
+8. NUMERIC PERMISSIONS
+======================
+
+rwx = 4 + 2 + 1 = 7
+
+rw- = 4 + 2 = 6
+
+r-x = 4 + 1 = 5
+
+r-- = 4
+
+--- = 0
+
+========================================
+9. COMMON PERMISSIONS
+=====================
+
+777
+
+rwx rwx rwx
+
+Everyone can do everything.
+
+Avoid in production.
+
+---
+
+755
+
+rwx r-x r-x
+
+Owner:
+Full Access
+
+Group:
+Read and Execute
+
+Others:
+Read and Execute
+
+Most common directory permission.
+
+---
+
+700
+
+rwx --- ---
+
+Only owner can access.
+
+Used for private directories.
+
+---
+
+644
+
+rw- r-- r--
+
+Most common file permission.
+
+Owner:
+Read and Write
+
+Others:
+Read Only
+
+========================================
+10. REAL EXAMPLE
+================
+
+Directory:
+
+drwxr-xr-x
+
+Owner:
+UID 1000
+
+User:
+
+uid=10001(mssql)
+
+Result:
+
+User is treated as Others.
+
+Effective Permission:
+
+r-x
+
+Allowed:
+
+ls
+cd
+
+Not Allowed:
+
+touch
+rm
+mv
+
+Reason:
+
+No write permission on directory.
+
+========================================
+11. WHY touch FAILED
+====================
+
+Command:
+
+touch file.txt
+
+To create a file:
+
+You need:
+
+Write permission on directory
+
+NOT
+
+Write permission on file
+
+Interview Question:
+
+Why can a user enter a directory but not create a file?
+
+Answer:
+
+Directory has execute permission
+but no write permission.
+
+========================================
+12. PERMISSION DECODING EXAMPLES
+================================
+
+755
+
+rwx r-x r-x
+
+Owner:
+Read
+Write
+Execute
+
+Group:
+Read
+Execute
+
+Others:
+Read
+Execute
+
+---
+
+775
+
+rwx rwx r-x
+
+Owner:
+Read
+Write
+Execute
+
+Group:
+Read
+Write
+Execute
+
+Others:
+Read
+Execute
+
+---
+
+777
+
+rwx rwx rwx
+
+Everyone has full access.
+
+========================================
+13. INTERVIEW QUESTIONS
+=======================
+
+Q1:
+What permission is required to create a file?
+
+Answer:
+Write permission on directory.
+
+---
+
+Q2:
+What permission is required to enter a directory?
+
+Answer:
+Execute permission.
+
+---
+
+Q3:
+Difference between file write permission and directory write permission?
+
+File:
+Modify file contents.
+
+Directory:
+Create/Delete/Rename files.
+
+---
+
+Q4:
+What does 755 mean?
+
+Owner:
+rwx
+
+Group:
+r-x
+
+Others:
+r-x
+
+========================================
+14. DATA ENGINEERING CONNECTION
+===============================
+
+Common Issues:
+
+Airflow:
+Permission denied writing logs
+
+Spark:
+Cannot write output files
+
+Docker:
+Volume mount permission issues
+
+Hadoop:
+Unable to create directories
+
+Kubernetes:
+Container user mismatch
+
+Most production failures involve:
+
+* Ownership
+* Permissions
+* Missing write access
+
+========================================
+SUMMARY
+=======
+
+Read      = 4
+Write     = 2
+Execute   = 1
+
+755 = rwx r-x r-x
+775 = rwx rwx r-x
+777 = rwx rwx rwx
+644 = rw- r-- r--
+
+Key Rule:
+
+To create a file,
+you need WRITE permission on the DIRECTORY.
