@@ -1,0 +1,476 @@
+System Design Notes — Replication
+=================================
+
+1. What is Replication?
+-----------------------
+
+Replication means keeping copies of the same data or messages on multiple machines/nodes.
+
+Simple definition:
+Replication = multiple copies of data across nodes.
+
+Purpose:
+- High availability
+- Fault tolerance
+- Read scaling
+- Disaster recovery
+- Durability
+- Lower read latency
+
+
+2. Basic Replication Model
+--------------------------
+
+Common primary-replica model:
+
+Client writes -> Primary
+Primary sends changes -> Replica 1, Replica 2
+Client reads -> Primary or Replica
+
+Usually:
+- Writes go to the primary/leader.
+- Reads can go to replicas/followers.
+
+
+3. Why Replication is Needed
+----------------------------
+
+1. High Availability
+If primary fails, a replica can be promoted as the new primary.
+
+2. Fault Tolerance
+If one node fails, another copy is still available.
+
+3. Read Scaling
+Read-heavy traffic can be served from replicas.
+
+4. Disaster Recovery
+Data can be copied to another zone or region.
+
+5. Durability
+Multiple copies reduce the chance of losing data.
+
+
+4. Important Terms
+------------------
+
+Primary / Leader:
+The node that accepts writes.
+
+Replica / Follower:
+The node that copies data from the primary.
+
+Replication Lag:
+Delay between data written to primary and visible on replica.
+
+Example:
+10:00:00 -> write inserted on primary
+10:00:03 -> write visible on replica
+Lag = 3 seconds
+
+Failover:
+When primary fails and a replica is promoted as the new primary.
+
+Promotion:
+The act of converting a replica into a primary.
+
+Split-Brain:
+Dangerous situation where two nodes both think they are primary.
+This can cause conflicting writes and data inconsistency.
+
+
+5. Synchronous Replication
+--------------------------
+
+In synchronous replication, primary waits for replica confirmation before returning success to the client.
+
+Flow:
+Client write
+Primary writes data
+Replica confirms write
+Client gets success
+
+Pros:
+- Stronger consistency
+- Less chance of data loss
+
+Cons:
+- Slower writes
+- Replica/network issue can affect write availability
+- Higher latency
+
+Use cases:
+- Banking
+- Payment systems
+- Critical transactional data
+
+
+6. Asynchronous Replication
+---------------------------
+
+In asynchronous replication, primary returns success without waiting for replica confirmation.
+
+Flow:
+Client write
+Primary writes data
+Client gets success
+Replica catches up later
+
+Pros:
+- Faster writes
+- Better availability
+- Lower latency
+
+Cons:
+- Replication lag
+- Possible data loss if primary fails before replica catches up
+- Read-after-write inconsistency possible
+
+Use cases:
+- Analytics replicas
+- Read scaling
+- Non-critical read workloads
+
+
+7. Read-After-Write Problem
+---------------------------
+
+Problem:
+User writes to primary and immediately reads from replica.
+
+Example:
+User places order.
+Write goes to primary.
+User immediately opens order history.
+Read goes to replica.
+Replica has not received latest data yet.
+
+Result:
+User may not see the newly placed order.
+
+Reason:
+Replication lag.
+
+Solutions:
+- Read from primary after write
+- Use session stickiness
+- Wait until replica catches up
+- Use synchronous replication for critical flows
+- Show message like "Your order is being processed"
+
+
+8. Why Writes Usually Go Only to Primary
+----------------------------------------
+
+In primary-replica replication, only the primary accepts writes.
+
+Reason:
+If primary and replica both accept writes independently, conflicts can happen.
+
+Example:
+Primary writes balance = 1000
+Replica writes balance = 2000
+
+Now the system has conflicting data.
+
+So:
+- Primary accepts writes.
+- Replica follows primary changes.
+
+
+9. PostgreSQL Replication Lab Connection
+----------------------------------------
+
+Hands-on lab performed:
+
+- Created pg-primary
+- Created pg-replica1
+- Configured wal_level=replica
+- Created replication user
+- Used pg_basebackup
+- Verified row visible on replica
+- Stopped primary
+- Promoted replica
+- Checked pg_is_in_recovery()
+
+Important function:
+
+pg_is_in_recovery() = true
+Meaning:
+Node is replica/read-only.
+
+pg_is_in_recovery() = false
+Meaning:
+Node is primary/writable.
+
+Interview mapping:
+PostgreSQL primary-replica replication demonstrates:
+- High availability
+- Failover
+- Replica promotion
+- Read-only follower behavior
+- Recovery state
+
+
+10. Replication System Examples
+-------------------------------
+
+A. Database Replication
+
+Examples:
+- PostgreSQL
+- MySQL
+- SQL Server Always On
+- Aurora replicas
+
+Pattern:
+App writes -> Primary DB
+App reads -> Read replicas
+
+Use cases:
+- E-commerce orders
+- User profiles
+- Banking transactions
+- Reporting replicas
+
+Issues:
+- Replication lag
+- Primary failover
+- Read-after-write consistency
+
+
+B. Kafka Replication
+
+Kafka replicates partitions across brokers.
+
+Example:
+Topic: orders
+Partition 0 leader -> Broker 1
+Partition 0 followers -> Broker 2, Broker 3
+
+Replication factor = 3
+Meaning:
+Each partition has 3 copies.
+
+Why:
+- Broker failure protection
+- Message durability
+- High availability
+
+Important:
+- Producers and consumers talk to partition leader.
+- Followers replicate from leader.
+- If leader fails, an in-sync replica can become leader.
+
+
+C. Cassandra Replication
+
+Cassandra replicates data across nodes.
+
+Example:
+Replication factor = 3
+
+Meaning:
+Each row is stored on 3 nodes.
+
+Use cases:
+- High-write systems
+- IoT data
+- User activity
+- Distributed logging
+- Event data
+
+Important:
+Consistency depends on consistency level.
+
+Examples:
+- ONE -> faster, may be stale
+- QUORUM -> stronger consistency, higher latency
+- ALL -> strongest, least available
+
+
+D. Elasticsearch / OpenSearch Replication
+
+Indexes have primary shards and replica shards.
+
+Example:
+Index: product_search
+Primary shard 0 -> Node 1
+Replica shard 0 -> Node 2
+
+Use cases:
+- Product search
+- Log search
+- Monitoring dashboards
+- Full-text search
+
+Why:
+- Search availability
+- Read scaling
+- Shard failure recovery
+
+
+E. Redis Replication
+
+Redis supports primary-replica replication.
+
+Pattern:
+App writes -> Redis primary
+App reads -> Redis replicas
+
+Use cases:
+- Cache
+- Session store
+- Leaderboards
+- Rate limiting
+- Temporary tokens
+
+Issues:
+- Replica lag
+- Stale reads
+- Failover handling
+
+
+F. Object Storage Replication
+
+Examples:
+- Amazon S3 replication
+- Azure Data Lake replication
+- Google Cloud Storage replication
+
+Pattern:
+File uploaded in Region A
+Copied to Region B
+
+Use cases:
+- Data lake files
+- Backup
+- Disaster recovery
+- Compliance
+
+Why:
+- Protect from zone/region failure
+- Improve durability
+- Support DR strategy
+
+
+G. CDN Replication
+
+CDN copies content closer to users.
+
+Pattern:
+Origin server -> CDN edge locations
+
+Use cases:
+- Images
+- Videos
+- Static files
+- Software downloads
+
+Why:
+- Low latency
+- Less load on origin
+- Better availability
+
+Example:
+User in Hyderabad gets image from nearby edge instead of distant origin.
+
+
+H. Data Warehouse / Lakehouse Replication
+
+Examples:
+- Production warehouse to reporting replica
+- Delta table replicated to DR region
+- Cross-region analytics copy
+
+Use cases:
+- Analytics availability
+- Disaster recovery
+- Reducing load on production
+- Cross-region reporting
+
+
+11. Interview Answers
+---------------------
+
+Q1. Why do we use replication?
+
+Answer:
+Replication improves availability, durability, fault tolerance, and read scalability by keeping copies of data across multiple nodes. In a primary-replica setup, writes go to the primary and replicas copy changes. Replicas can serve reads, but replication lag and failover must be handled carefully.
+
+
+Q2. What is replication lag?
+
+Answer:
+Replication lag is the delay between a write happening on the primary and that change becoming visible on the replica. It can cause stale reads if users read from replicas immediately after writing.
+
+
+Q3. What happens if primary fails?
+
+Answer:
+A replica can be promoted as the new primary through failover. Applications must reconnect to the new primary. Care must be taken to avoid split-brain and data loss.
+
+
+Q4. Synchronous vs asynchronous replication?
+
+Answer:
+Synchronous replication waits for replica confirmation before returning success, giving stronger consistency but higher latency. Asynchronous replication returns success after the primary write, giving faster writes but allowing lag and possible data loss during failure.
+
+
+Q5. Why not allow writes on replicas?
+
+Answer:
+If both primary and replica accept writes independently, conflicting updates can happen. Primary-replica systems avoid this by allowing writes only on the primary and letting replicas follow the primary.
+
+
+Q6. What is split-brain?
+
+Answer:
+Split-brain is a failure situation where two nodes both think they are primary. Both may accept writes, causing conflicting data and inconsistency.
+
+
+12. Simple Memory Map
+---------------------
+
+PostgreSQL/MySQL:
+Database high availability and read scaling
+
+Kafka:
+Event durability and broker failure protection
+
+Cassandra:
+Distributed availability and tunable consistency
+
+Elasticsearch/OpenSearch:
+Search shard availability and read scaling
+
+Redis:
+Cache high availability and failover
+
+S3/ADLS/GCS:
+File durability and disaster recovery
+
+CDN:
+Content replication closer to users
+
+Lakehouse/Warehouse:
+Analytics replication and disaster recovery
+
+
+13. Golden Summary
+------------------
+
+Replication means keeping multiple copies of data or messages across nodes so the system can improve availability, durability, fault tolerance, and read scalability.
+
+Key trade-off:
+More consistency usually means higher latency and lower availability.
+More availability usually means possible lag or stale reads.
+
+Always discuss:
+- What is replicated?
+- Where are writes accepted?
+- Are reads served from replicas?
+- Is replication sync or async?
+- What is the failover strategy?
+- How is replication lag handled?
+- How do we avoid split-brain?
