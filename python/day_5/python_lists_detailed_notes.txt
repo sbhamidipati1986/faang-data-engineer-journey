@@ -1,0 +1,771 @@
+Python Lists — Detailed Notes
+================================
+
+1. What is a List?
+------------------
+
+A list is a collection data type in Python used to store multiple values in a single variable.
+
+Examples:
+
+nums = [10, 20, 30, 40]
+names = ["Amit", "Ravi", "Neha"]
+mixed = [1, "SQL", 90.5, True]
+
+A list is:
+- Ordered
+- Mutable
+- Allows duplicates
+- Index-based
+- Can store mixed data types
+- Can grow or shrink dynamically
+
+
+2. List Properties
+------------------
+
+Ordered:
+Lists maintain insertion order.
+
+Example:
+
+skills = ["sql", "python", "spark"]
+print(skills)
+
+Output:
+
+['sql', 'python', 'spark']
+
+Mutable:
+Lists can be changed after creation.
+
+Example:
+
+nums = [10, 20, 30]
+nums[1] = 200
+print(nums)
+
+Output:
+
+[10, 200, 30]
+
+Allows duplicates:
+
+nums = [10, 20, 20, 30]
+print(nums)
+
+Output:
+
+[10, 20, 20, 30]
+
+Mixed data types:
+
+record = [101, "Amit", 5000.50, True]
+
+This is valid. But in real data engineering projects, keeping consistent data types is usually better.
+
+
+3. Creating Lists
+-----------------
+
+empty_list = []
+numbers = [10, 20, 30, 40]
+names = ["Amit", "Ravi", "Neha"]
+mixed = [1, "Python", 10.5, False]
+
+Check type and length:
+
+print(type(numbers))
+print(len(numbers))
+
+Output:
+
+<class 'list'>
+4
+
+
+4. Indexing
+-----------
+
+Lists are index-based.
+
+nums = [10, 20, 30, 40]
+
+Index positions:
+
+value:   10   20   30   40
+index:    0    1    2    3
+index:   -4   -3   -2   -1
+
+Examples:
+
+print(nums[0])
+print(nums[1])
+print(nums[-1])
+print(nums[-2])
+
+Output:
+
+10
+20
+40
+30
+
+Important:
+- Positive index starts from left.
+- Negative index starts from right.
+
+
+5. Slicing
+----------
+
+Slicing is used to extract part of a list.
+
+Syntax:
+
+list[start:end]
+
+Important rule:
+- start is included
+- end is excluded
+
+Example:
+
+nums = [10, 20, 30, 40, 50, 60]
+
+print(nums[0:3])
+print(nums[2:5])
+print(nums[:3])
+print(nums[3:])
+print(nums[:])
+print(nums[::-1])
+
+Output:
+
+[10, 20, 30]
+[30, 40, 50]
+[10, 20, 30]
+[40, 50, 60]
+[10, 20, 30, 40, 50, 60]
+[60, 50, 40, 30, 20, 10]
+
+Useful slicing patterns:
+
+nums[:3]      # first 3 elements
+nums[-3:]     # last 3 elements
+nums[::2]     # every second element
+nums[::-1]    # reverse list
+
+
+6. Updating List Elements
+-------------------------
+
+nums = [10, 20, 30]
+nums[0] = 100
+print(nums)
+
+Output:
+
+[100, 20, 30]
+
+Update multiple elements using slicing:
+
+nums = [10, 20, 30, 40]
+nums[1:3] = [200, 300]
+print(nums)
+
+Output:
+
+[10, 200, 300, 40]
+
+
+7. Adding Elements
+------------------
+
+append():
+Adds one object at the end.
+
+skills = ["sql", "python"]
+skills.append("spark")
+print(skills)
+
+Output:
+
+['sql', 'python', 'spark']
+
+Important append example:
+
+skills = ["sql", "python"]
+skills.append(["spark", "linux"])
+print(skills)
+
+Output:
+
+['sql', 'python', ['spark', 'linux']]
+
+Here the entire list ["spark", "linux"] is added as one object.
+
+extend():
+Adds each element from another iterable.
+
+skills = ["sql", "python"]
+skills.extend(["spark", "linux"])
+print(skills)
+
+Output:
+
+['sql', 'python', 'spark', 'linux']
+
+Difference:
+- append adds one object.
+- extend expands and adds elements one by one.
+
+insert():
+Adds an element at a specific index.
+
+skills = ["sql", "python", "spark"]
+skills.insert(1, "linux")
+print(skills)
+
+Output:
+
+['sql', 'linux', 'python', 'spark']
+
+
+8. Removing Elements
+--------------------
+
+remove():
+Removes by value.
+
+skills = ["sql", "python", "linux"]
+skills.remove("python")
+print(skills)
+
+Output:
+
+['sql', 'linux']
+
+If value is not present, it raises an error:
+
+ValueError: list.remove(x): x not in list
+
+Safe way:
+
+if "spark" in skills:
+    skills.remove("spark")
+
+pop():
+Removes by index and returns the removed value.
+
+skills = ["sql", "python", "spark"]
+item = skills.pop()
+print(item)
+print(skills)
+
+Output:
+
+spark
+['sql', 'python']
+
+pop with index:
+
+skills = ["sql", "python", "spark"]
+item = skills.pop(1)
+print(item)
+print(skills)
+
+Output:
+
+python
+['sql', 'spark']
+
+del:
+Deletes by index or slice.
+
+nums = [10, 20, 30, 40]
+del nums[1]
+print(nums)
+
+Output:
+
+[10, 30, 40]
+
+clear():
+Removes all elements.
+
+nums = [10, 20, 30]
+nums.clear()
+print(nums)
+
+Output:
+
+[]
+
+
+9. Searching in Lists
+---------------------
+
+Use "in" to check existence:
+
+skills = ["sql", "python", "spark"]
+
+print("python" in skills)
+print("java" in skills)
+
+Output:
+
+True
+False
+
+index():
+Returns index of first occurrence.
+
+skills = ["sql", "python", "spark"]
+print(skills.index("python"))
+
+Output:
+
+1
+
+count():
+Counts occurrences.
+
+nums = [10, 20, 20, 30]
+print(nums.count(20))
+
+Output:
+
+2
+
+
+10. Sorting and Reversing
+-------------------------
+
+sort():
+Sorts the original list in place.
+
+nums = [30, 10, 20]
+nums.sort()
+print(nums)
+
+Output:
+
+[10, 20, 30]
+
+Descending sort:
+
+nums.sort(reverse=True)
+print(nums)
+
+Output:
+
+[30, 20, 10]
+
+sorted():
+Returns a new sorted list without changing original.
+
+nums = [30, 10, 20]
+new_nums = sorted(nums)
+
+print(nums)
+print(new_nums)
+
+Output:
+
+[30, 10, 20]
+[10, 20, 30]
+
+reverse():
+Reverses the original list in place.
+
+nums = [10, 20, 30]
+nums.reverse()
+print(nums)
+
+Output:
+
+[30, 20, 10]
+
+Slicing reverse:
+
+nums = [10, 20, 30]
+print(nums[::-1])
+
+Output:
+
+[30, 20, 10]
+
+
+11. append vs extend
+--------------------
+
+append adds one object.
+
+a = [1, 2]
+a.append([3, 4])
+print(a)
+
+Output:
+
+[1, 2, [3, 4]]
+
+extend adds each element.
+
+b = [1, 2]
+b.extend([3, 4])
+print(b)
+
+Output:
+
+[1, 2, 3, 4]
+
+Interview point:
+append adds one object.
+extend adds elements from an iterable.
+
+
+12. List Copy Issue
+-------------------
+
+Assignment does not create a new list.
+
+a = [1, 2, 3]
+b = a
+b.append(4)
+
+print(a)
+print(b)
+
+Output:
+
+[1, 2, 3, 4]
+[1, 2, 3, 4]
+
+Why?
+Both a and b point to the same list object.
+
+Check:
+
+print(id(a))
+print(id(b))
+
+Both ids will be same.
+
+Correct copy:
+
+a = [1, 2, 3]
+b = a.copy()
+b.append(4)
+
+print(a)
+print(b)
+
+Output:
+
+[1, 2, 3]
+[1, 2, 3, 4]
+
+
+13. Shallow Copy Issue
+----------------------
+
+Nested list example:
+
+a = [[1, 2], [3, 4]]
+b = a.copy()
+
+b[0].append(99)
+
+print(a)
+print(b)
+
+Output:
+
+[[1, 2, 99], [3, 4]]
+[[1, 2, 99], [3, 4]]
+
+Why?
+Outer list is copied, but inner lists are still shared.
+
+Deep copy:
+
+import copy
+
+a = [[1, 2], [3, 4]]
+b = copy.deepcopy(a)
+
+b[0].append(99)
+
+print(a)
+print(b)
+
+Output:
+
+[[1, 2], [3, 4]]
+[[1, 2, 99], [3, 4]]
+
+Important:
+- Shallow copy copies only the outer object.
+- Deep copy copies nested objects also.
+
+
+14. List Comprehension
+----------------------
+
+Normal loop:
+
+nums = [1, 2, 3, 4]
+
+squares = []
+for n in nums:
+    squares.append(n * n)
+
+print(squares)
+
+Output:
+
+[1, 4, 9, 16]
+
+List comprehension:
+
+nums = [1, 2, 3, 4]
+squares = [n * n for n in nums]
+print(squares)
+
+Output:
+
+[1, 4, 9, 16]
+
+With condition:
+
+nums = [1, 2, 3, 4, 5, 6]
+even_nums = [n for n in nums if n % 2 == 0]
+print(even_nums)
+
+Output:
+
+[2, 4, 6]
+
+With transformation and condition:
+
+nums = [1, 2, 3, 4, 5, 6]
+even_squares = [n * n for n in nums if n % 2 == 0]
+print(even_squares)
+
+Output:
+
+[4, 16, 36]
+
+
+15. Real Data Engineering Uses of Lists
+---------------------------------------
+
+Lists are used for:
+
+- storing table names
+- storing column names
+- storing file paths
+- collecting API responses
+- processing batches
+- building dynamic SQL
+- filtering file lists
+- iterating through configurations
+
+Example 1: table processing
+
+tables = ["customers", "orders", "payments"]
+
+for table in tables:
+    print(f"Loading table: {table}")
+
+Output:
+
+Loading table: customers
+Loading table: orders
+Loading table: payments
+
+Example 2: filtering CSV files
+
+files = [
+    "customers_202401.csv",
+    "orders_202401.csv",
+    "readme.txt",
+    "payments_202401.csv",
+    "error.log"
+]
+
+csv_files = [file for file in files if file.endswith(".csv")]
+print(csv_files)
+
+Output:
+
+['customers_202401.csv', 'orders_202401.csv', 'payments_202401.csv']
+
+Example 3: dynamic select columns
+
+columns = ["customer_id", "customer_name", "city"]
+
+select_clause = ", ".join(columns)
+query = f"SELECT {select_clause} FROM customers"
+
+print(query)
+
+Output:
+
+SELECT customer_id, customer_name, city FROM customers
+
+
+16. Common List Interview Questions
+-----------------------------------
+
+Question 1:
+What is the difference between append and extend?
+
+Answer:
+append adds one object to the list.
+extend adds each element from another iterable.
+
+Question 2:
+What is the difference between sort and sorted?
+
+Answer:
+sort changes the original list.
+sorted returns a new sorted list.
+
+Question 3:
+What happens when you do b = a for a list?
+
+Answer:
+b and a point to the same list object. Changes through b affect a.
+
+Question 4:
+What is shallow copy?
+
+Answer:
+Shallow copy copies the outer object, but nested objects are still shared.
+
+Question 5:
+What is deep copy?
+
+Answer:
+Deep copy creates a completely independent copy, including nested objects.
+
+Question 6:
+Does list allow duplicates?
+
+Answer:
+Yes.
+
+Question 7:
+Is list mutable?
+
+Answer:
+Yes. List values can be changed after creation.
+
+Question 8:
+What does COUNT not apply here?
+In Python lists, use len(list) to count total elements and list.count(value) to count occurrences of a specific value.
+
+
+17. Common Mistakes
+-------------------
+
+Mistake 1: Assuming b = a copies the list.
+
+a = [1, 2, 3]
+b = a
+
+This does not copy. Both variables refer to the same object.
+
+Mistake 2: Using append when extend is needed.
+
+a = [1, 2]
+a.append([3, 4])
+
+Output:
+[1, 2, [3, 4]]
+
+Mistake 3: Forgetting end index is excluded in slicing.
+
+nums = [10, 20, 30, 40]
+print(nums[1:3])
+
+Output:
+[20, 30]
+
+Mistake 4: Using remove without checking if value exists.
+
+skills.remove("spark")
+
+Can raise ValueError if "spark" is not present.
+
+Mistake 5: Modifying a list while looping over it.
+
+Better approach:
+Create a new filtered list using list comprehension.
+
+
+18. Summary
+-----------
+
+List:
+Ordered, mutable, allows duplicates.
+
+Indexing:
+Access elements using index positions.
+
+Slicing:
+Extract a part of a list. End index is excluded.
+
+append:
+Adds one object at the end.
+
+extend:
+Adds each element from another iterable.
+
+insert:
+Adds item at a specific position.
+
+remove:
+Removes by value.
+
+pop:
+Removes by index and returns removed item.
+
+sort:
+Sorts original list.
+
+sorted:
+Returns new sorted list.
+
+copy:
+Creates shallow copy.
+
+deepcopy:
+Copies nested objects also.
+
+list comprehension:
+Short way to create, filter, and transform lists.
+
+
+19. Data Engineering Golden Rule
+--------------------------------
+
+When using lists in data engineering:
+
+Always know what each element represents.
+
+Examples:
+- one element = one table name
+- one element = one file path
+- one element = one column name
+- one element = one API response record
+
+This is similar to SQL grain thinking.
+
+In SQL:
+What does one row represent?
+
+In Python list:
+What does one element represent?
