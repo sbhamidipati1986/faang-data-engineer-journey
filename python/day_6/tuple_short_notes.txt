@@ -1,0 +1,195 @@
+Python Tuple — Short Notes
+
+1. What is a Tuple?
+
+A tuple is an ordered collection of values in Python.
+
+Example:
+numbers = (10, 20, 30)
+
+Tuple is similar to list, but tuple is immutable.
+
+Immutable means:
+Once a tuple is created, we cannot change, add, or remove values.
+
+Example:
+numbers = (10, 20, 30)
+numbers[0] = 100
+
+Output:
+TypeError: 'tuple' object does not support item assignment
+
+
+2. Tuple Syntax
+
+Normal tuple:
+numbers = (10, 20, 30)
+
+Mixed data tuple:
+employee = (101, "Surya", 50000)
+
+Empty tuple:
+t = ()
+
+Single element tuple:
+x = (10,)
+
+Important:
+x = (10) is not a tuple.
+x = (10,) is a tuple.
+
+
+3. Tuple Features
+
+Tuples are:
+- Ordered
+- Immutable
+- Allow duplicates
+- Support indexing
+- Support slicing
+- Can store mixed data types
+
+
+4. Tuple Example
+
+employee = (101, "Surya", "Data Engineer")
+
+print(employee[0])
+print(employee[1])
+print(employee[2])
+
+Output:
+101
+Surya
+Data Engineer
+
+
+5. Tuple Methods
+
+Tuples have very few methods.
+
+Main methods:
+count()
+index()
+
+Example:
+nums = (10, 20, 10, 30)
+
+print(nums.count(10))
+print(nums.index(30))
+
+Output:
+2
+3
+
+
+6. Tuple Unpacking
+
+Tuple unpacking means assigning tuple values to variables.
+
+Example:
+person = ("Surya", 39, "Data Engineer")
+
+name, age, role = person
+
+print(name)
+print(age)
+print(role)
+
+
+7. Advantages of Tuple
+
+1. Immutable
+Data cannot be changed accidentally.
+
+2. Good for fixed data
+Useful for employee records, coordinates, configuration values, and database rows.
+
+3. Faster and lighter than list in many cases
+Because tuple is immutable, Python can handle it efficiently.
+
+4. Can be used as dictionary key
+A tuple can be used as a dictionary key if all values inside are immutable.
+
+Example:
+location = {
+    (17.3850, 78.4867): "Hyderabad"
+}
+
+5. Useful for returning multiple values from functions
+
+Example:
+def get_status():
+    return True, "Success"
+
+
+8. Disadvantages of Tuple
+
+1. Cannot modify values
+Once created, tuple values cannot be changed.
+
+2. Cannot add or remove elements
+append(), remove(), pop(), insert() do not work.
+
+3. Not suitable for changing data
+If data changes frequently, list is better.
+
+4. Fewer methods
+Tuple has fewer built-in methods compared to list.
+
+
+9. When to Use Tuple
+
+Use tuple when data should not change.
+
+Examples:
+employee = (101, "Surya", "Data Engineer")
+coordinates = (17.3850, 78.4867)
+config = ("prod", "eastus")
+row = (101, "Surya", 50000)
+
+
+10. When Not to Use Tuple
+
+Do not use tuple when data needs frequent changes.
+
+Use list for changing data.
+
+Example:
+files = ["a.csv", "b.csv"]
+files.append("c.csv")
+
+
+11. List vs Tuple
+
+List:
+- Uses []
+- Mutable
+- Can add/remove/update values
+- Used for changing data
+
+Tuple:
+- Uses ()
+- Immutable
+- Cannot add/remove/update values
+- Used for fixed data
+
+
+12. Interview Answer
+
+A tuple is an ordered and immutable collection in Python.
+It allows duplicates and supports indexing and slicing.
+Tuples are used when data should remain fixed, such as database rows, coordinates, configuration values, and function return values.
+
+Main difference:
+List is mutable.
+Tuple is immutable.
+
+Tuples are generally faster than lists because they are immutable. 
+Once a tuple is created, Python knows its size and contents will not change, 
+so it can store and access it with less overhead. 
+Lists are mutable, so Python must support extra operations like append, remove, insert, resizing, and memory reallocation. 
+Because tuples do not need this flexibility, they are usually lighter in memory and slightly faster for iteration and access. 
+However, in real projects, the speed difference is usually small. 
+The main reason to use a tuple is not speed, but to protect fixed data from accidental changes. 
+For example, a database row, coordinates, or configuration values are better stored as tuples because they should remain fixed.
