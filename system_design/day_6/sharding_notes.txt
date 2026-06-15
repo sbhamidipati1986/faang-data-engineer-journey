@@ -1,0 +1,199 @@
+Day 6 System Design Notes — Sharding
+
+1. What is Sharding?
+
+Sharding is horizontal partitioning of data across multiple database nodes.
+
+Instead of storing all rows of a large table on one machine, we split rows based on a shard key and distribute them across multiple machines.
+
+Example:
+Users table has 100 crore rows.
+
+Shard 1 -> some users
+Shard 2 -> some users
+Shard 3 -> some users
+
+Sharding helps with:
+- storage scalability
+- write scalability
+- distributing load
+- avoiding one database becoming too large
+
+
+2. Sharding vs Replication
+
+Replication:
+Replication keeps copies of the same data on multiple machines.
+
+Purpose:
+- high availability
+- read scaling
+- failover
+
+Example:
+Primary DB has data.
+Replica DBs copy the same data.
+
+Sharding:
+Sharding splits different portions of data across multiple machines.
+
+Purpose:
+- storage scaling
+- write scaling
+- distributing data and traffic
+
+Simple memory:
+Replication = same data copied
+Sharding = different data split
+
+
+3. What is a Shard Key?
+
+A shard key is the column or field used to decide which shard a record should go to.
+
+Examples:
+- user_id
+- customer_id
+- tenant_id
+- order_id
+- region
+
+A good shard key should:
+- distribute data evenly
+- match common query filters
+- avoid hot shards
+- reduce cross-shard queries
+
+
+4. Why user_id is often a good shard key
+
+user_id is often a good shard key when most queries are user-based.
+
+Examples:
+- fetch user profile
+- fetch user orders
+- fetch user payments
+- fetch user activity
+
+If data is sharded by user_id, the system can route a user query to one shard instead of scanning all shards.
+
+Important:
+Shard key depends on access pattern.
+
+If customer_id or tenant_id is used more frequently in WHERE/filter conditions, then customer_id or tenant_id may be a better shard key.
+
+
+5. What is a Hot Shard?
+
+A hot shard is a shard that receives much more traffic, writes, reads, or data than other shards.
+
+This causes uneven load.
+
+Example 1:
+If we shard by country, India or US shard may get too much traffic.
+
+Example 2:
+If we shard by date, today's shard may receive all new writes.
+
+Problem:
+One shard becomes slow while other shards are underused.
+
+
+6. Why Cross-Shard Joins Are Difficult
+
+Cross-shard joins are difficult because related data may be stored on different machines.
+
+To join data, the system may need to:
+- fetch data from multiple shards
+- move data over the network
+- combine results
+- handle more memory and CPU usage
+
+This increases:
+- latency
+- network cost
+- query complexity
+- operational difficulty
+
+
+7. Common Sharding Strategies
+
+A) Range-based sharding
+
+Example:
+Shard 1 -> user_id 1 to 1 million
+Shard 2 -> user_id 1 million to 2 million
+Shard 3 -> user_id 2 million to 3 million
+
+Advantage:
+- simple
+- range queries are easier
+
+Disadvantage:
+- hot shard risk
+- latest range may get more writes
+
+
+B) Hash-based sharding
+
+Example:
+shard_number = user_id % number_of_shards
+
+Advantage:
+- distributes data more evenly
+- good for write distribution
+
+Disadvantage:
+- range queries are harder
+- adding/removing shards is difficult
+
+
+C) Directory-based sharding
+
+Example:
+A lookup table decides where each user/customer should go.
+
+user_id 101 -> shard 1
+user_id 102 -> shard 3
+user_id 103 -> shard 2
+
+Advantage:
+- flexible
+- more control
+
+Disadvantage:
+- lookup service becomes extra dependency
+
+
+8. Challenges of Sharding
+
+Main challenges:
+- choosing the right shard key
+- hot shard problem
+- cross-shard joins
+- cross-shard transactions
+- rebalancing shards
+- global unique ID generation
+- operational complexity
+- queries may need to hit multiple shards
+
+
+9. Interview Answer
+
+Sharding is horizontal partitioning of data across multiple nodes.
+Rows are distributed based on a shard key such as user_id, customer_id, or tenant_id.
+It improves storage scalability and write scalability because data and traffic are distributed.
+The shard key should be chosen based on access patterns and should distribute data evenly.
+Main challenges are hot shards, cross-shard joins, cross-shard transactions, rebalancing, and operational complexity.
+
+
+10. Final Memory
+
+Replication = same data copied to multiple nodes.
+Sharding = different data split across multiple nodes.
+
+Good shard key = evenly distributed + commonly used in queries.
+
+Hot shard = one shard gets too much traffic/data compared to others.
+
+Cross-shard join = expensive because data must be fetched from multiple machines.

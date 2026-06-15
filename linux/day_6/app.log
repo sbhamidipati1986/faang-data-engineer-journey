@@ -1,0 +1,10 @@
+2026-06-15 09:00 INFO Application started
+2026-06-15 09:05 ERROR Database connection failed
+2026-06-15 09:10 WARN Retrying connection
+2026-06-15 09:15 INFO Connection restored
+2026-06-15 09:20 DEBUG User session created
+2026-06-15 09:25 ERROR Payment service timeout
+2026-06-15 09:30 INFO Order processed
+2026-06-15 09:35 DEBUG Cache refreshed
+2026-06-15 09:40 WARN High memory usage
+2026-06-15 09:45 ERROR Kafka producer failed
