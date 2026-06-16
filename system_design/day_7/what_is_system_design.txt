@@ -1,0 +1,44 @@
+Topic: What is System Design?
+
+1. Definition:
+System Design is planning how a software system works end-to-end under real-world conditions.
+
+2. System Design decides:
+- Components: clients, services, databases, caches, queues, CDN
+- Interactions: APIs, communication, data flow
+- Scale behavior: traffic spikes, failures, slow networks, outages
+- Trade-offs: cost vs reliability, latency vs consistency, simplicity vs flexibility
+
+3. System Design vs Coding:
+Coding asks: How do I implement this correctly?
+
+System Design asks: How does the entire system stay correct, fast, scalable, and reliable when real-world load and failures happen?
+
+4. Key qualities:
+Scalability  = handle more users/data/requests
+Availability = system remains usable even when some parts fail
+Low latency  = fast response
+Consistency  = users see correct/reliable data
+Reliability = system continues working correctly during failures
+
+5. Data Engineering example:
+Source DB → Kafka → Spark Streaming → Delta Lake → Trino/ClickHouse → Dashboard
+
+Scalability:
+Can Kafka/Spark handle 10x data volume?
+
+Availability:
+What happens if one Kafka broker, Spark worker, or database replica fails?
+
+Low latency:
+Can near-real-time dashboards update within seconds/minutes?
+
+Consistency:
+Are duplicate events, late events, and failed retries handled correctly?
+
+6. Interview answer:
+System design is planning how a software system works end-to-end under real-world conditions. 
+It focuses on components such as clients, services, databases, caches, queues, and CDNs, and how they interact through APIs and data flows.
+Unlike coding, which focuses on implementing functions correctly, 
+System Design focuses on making the entire system scalable, available, reliable, low-latency, and consistent during traffic spikes, failures, and outages.
+In Data Engineering, System Design means designing pipelines that can handle high data volume, failures, retries, late events, duplicates, and reliable data delivery.

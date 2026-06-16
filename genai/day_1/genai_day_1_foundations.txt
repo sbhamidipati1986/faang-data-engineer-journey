@@ -1,0 +1,508 @@
+GenAI Day 1: Foundations
+
+Topic flow:
+AI -> Machine Learning -> Deep Learning -> Generative AI -> LLMs -> Data Engineering use cases
+
+1. What is AI?
+
+AI means Artificial Intelligence.
+
+AI is the broad field of making machines perform tasks that normally need human intelligence.
+
+Examples:
+- Understanding language
+- Recognizing images
+- Making decisions
+- Recommending products
+- Detecting fraud
+- Answering questions
+- Generating code or text
+
+AI is the parent category. Machine Learning is one part of AI.
+
+
+2. What is Machine Learning?
+
+Machine Learning is a subset of AI.
+
+Machine Learning enables computers to learn patterns from data without being explicitly programmed for every rule.
+
+Traditional programming:
+Rules + Data -> Output
+
+Machine Learning:
+Data + Expected output/examples -> Model learns patterns/rules
+
+Example:
+Instead of manually writing fraud rules, we give past transactions with fraud/non-fraud labels. The ML model learns patterns and predicts fraud probability for new transactions.
+
+
+3. Important ML terms
+
+Data:
+Input examples used for learning.
+
+Feature:
+Input column used by the model.
+Example: amount, country, device_type, transaction_time.
+
+Label:
+Target/output column used in supervised learning.
+Example: fraud_or_not, churn_or_not, house_price.
+
+Model:
+The learned pattern/rule produced by training.
+
+Training:
+Process of learning from data.
+
+Inference/Prediction:
+Using the trained model on new data.
+
+Evaluation:
+Checking how well the model performs.
+
+
+4. Types of Machine Learning
+
+A. Supervised Learning
+
+Supervised learning uses labelled data.
+
+Input:
+Features + correct answer/label
+
+Output:
+A model that can predict labels for new data.
+
+Examples:
+- Fraud detection
+- Customer churn prediction
+- Credit risk scoring
+- Sales forecasting
+- Image classification
+
+Common supervised learning problems:
+- Classification: predict category
+  Example: fraud / not fraud
+- Regression: predict number
+  Example: revenue, price, demand
+
+
+B. Unsupervised Learning
+
+Unsupervised learning uses unlabeled data.
+
+The model finds patterns, groups, or structure by itself.
+
+Examples:
+- Customer segmentation
+- Clustering similar products
+- Finding unusual records
+- Grouping documents
+- Dimensionality reduction
+
+Common algorithms:
+- K-means clustering
+- Hierarchical clustering
+- PCA
+
+
+C. Reinforcement Learning
+
+Reinforcement learning learns by actions and feedback.
+
+The system tries actions and receives rewards or penalties.
+
+Examples:
+- Game playing
+- Robotics
+- Dynamic pricing
+- Recommendation optimization
+- Autonomous navigation
+
+Important terms:
+- Agent
+- Environment
+- Action
+- Reward
+- Policy
+
+
+5. Machine Learning algorithms
+
+Supervised algorithms:
+- Linear Regression
+- Logistic Regression
+- Decision Tree
+- Random Forest
+- Support Vector Machine
+- Neural Networks
+
+Unsupervised algorithms:
+- K-means clustering
+- Hierarchical clustering
+- PCA
+- Anomaly detection
+
+Reinforcement algorithms:
+- Q-learning
+- Policy gradient
+- Deep Q Network
+
+
+6. What is Deep Learning?
+
+Deep Learning is a subset of Machine Learning.
+
+It uses neural networks with many layers to learn complex patterns.
+
+Deep Learning is useful for:
+- Images
+- Speech
+- Natural language
+- Translation
+- Recommendation
+- Large-scale pattern learning
+
+Hierarchy:
+AI
+  -> Machine Learning
+      -> Deep Learning
+          -> Generative AI / LLMs
+
+Deep Learning became powerful because of:
+- Large datasets
+- GPUs
+- Cloud computing
+- Better neural network architectures
+- More compute power
+
+
+7. What is Generative AI?
+
+Generative AI is AI that creates new content.
+
+It can generate:
+- Text
+- SQL
+- Python code
+- PySpark code
+- Images
+- Audio
+- Summaries
+- Documentation
+- Test cases
+- Data quality rules
+- Explanations
+
+Traditional ML usually predicts or classifies.
+Generative AI creates new output.
+
+Example ML:
+Predict whether a transaction is fraud.
+
+Example GenAI:
+Generate SQL to calculate failed transactions by customer.
+
+
+8. Why Generative AI?
+
+GenAI helps reduce manual effort in tasks involving language, code, documentation, and reasoning.
+
+For Data Engineers, GenAI helps with:
+- SQL generation
+- PySpark code generation
+- Debugging errors
+- Summarizing logs
+- Writing pipeline documentation
+- Creating test cases
+- Creating data quality rules
+- Schema mapping
+- Metadata search
+- Explaining lineage
+
+But GenAI is an assistant, not the final authority.
+
+Rule:
+Generate -> Review -> Test -> Optimize -> Deploy
+
+
+9. Short history of AI to GenAI
+
+Phase 1: Rule-based AI
+Systems used manually written IF-ELSE rules.
+
+Example:
+IF fever AND cough THEN possible flu
+
+Problem:
+Too many rules needed. Hard to maintain.
+
+
+Phase 2: Machine Learning
+Systems learned patterns from data instead of relying only on manual rules.
+
+Example:
+Past transactions -> model learns fraud patterns
+
+
+Phase 3: Deep Learning
+Neural networks with many layers became powerful for images, speech, and language.
+
+Enabled by:
+- More data
+- GPUs
+- Cloud
+- Better algorithms
+
+
+Phase 4: Transformers
+Transformers improved language understanding by learning relationships between tokens across context.
+
+They became the foundation of modern LLMs.
+
+
+Phase 5: Large Language Models
+LLMs are trained on massive text/code data.
+
+They can:
+- Answer questions
+- Generate code
+- Summarize documents
+- Translate
+- Explain errors
+- Generate SQL
+
+
+Phase 6: Enterprise GenAI
+Companies combine LLMs with internal data, metadata, documents, and governance.
+
+This is where RAG, vector databases, and data catalogs become important.
+
+
+10. What is an LLM?
+
+LLM means Large Language Model.
+
+An LLM is a deep learning model trained on large amounts of text and code.
+
+It understands and generates language-like output.
+
+Examples of LLM tasks:
+- Answer a question
+- Generate SQL
+- Explain Spark error
+- Summarize a document
+- Generate Python code
+- Create test cases
+- Convert requirement into logic
+
+
+11. Important LLM concepts
+
+Token:
+A small unit of text processed by an LLM.
+A token can be a word, part of a word, punctuation, or symbol.
+
+Prompt:
+Instruction given to the model.
+
+Completion/Response:
+Output generated by the model.
+
+Context window:
+Maximum amount of input/output text the model can consider at one time.
+
+Embedding:
+Numerical representation of text meaning.
+Used for similarity search.
+
+Vector database:
+Database used to store and search embeddings.
+
+RAG:
+Retrieval Augmented Generation.
+
+RAG means:
+Retrieve relevant context first, then generate an answer using that context.
+
+Fine-tuning:
+Training a model further on specific data or task examples.
+
+Prompt engineering:
+Writing clear instructions to get better model output.
+
+Hallucination:
+When a model produces incorrect or imaginary information confidently.
+
+
+12. AI system types
+
+A. Predictive AI
+Predicts labels, scores, or numbers.
+
+Examples:
+- Fraud score
+- Churn probability
+- Demand forecast
+
+
+B. Generative AI
+Creates new content.
+
+Examples:
+- SQL
+- Code
+- Text
+- Summary
+- Documentation
+
+
+C. Agentic AI
+Uses tools and takes multi-step actions.
+
+Examples:
+- Reads logs
+- Runs query
+- Checks metadata
+- Suggests fix
+- Creates ticket
+
+
+D. RAG-based AI
+Uses external knowledge before answering.
+
+Examples:
+- Search data catalog
+- Read schema
+- Read pipeline documentation
+- Answer lineage question
+
+
+13. GenAI use cases for Data Engineering
+
+Use case 1: SQL generation
+Business rule -> SQL query
+
+Example:
+Find customers whose successful order amount is greater than 10000.
+
+Use case 2: PySpark generation
+Requirement -> PySpark transformation draft
+
+Example:
+Deduplicate orders by order_id and keep latest updated_at.
+
+Use case 3: Data quality rules
+Schema + rules -> validation checks
+
+Examples:
+- order_id should not be null
+- amount should be >= 0
+- status should be in allowed values
+- order_date should not be future date
+
+Use case 4: Log analysis
+Error logs -> possible root cause
+
+Example:
+UnknownHostException -> DNS/private network issue
+
+Use case 5: Pipeline documentation
+Pipeline code/config -> documentation
+
+Example:
+Source, target, transformation logic, schedule, SLA, owner, failure handling
+
+Use case 6: Schema mapping
+Source columns -> target columns
+
+Example:
+cust_nm -> customer_name
+email_addr -> email
+
+Use case 7: Test case generation
+Business rules -> test scenarios
+
+Examples:
+- duplicate order_id
+- null order_id
+- negative amount
+- late arriving record
+- schema drift
+
+Use case 8: Metadata assistant
+Natural language -> table/column/lineage answer
+
+Example:
+Which table contains customer email?
+Which pipeline updates revenue dashboard?
+
+
+14. Risks of GenAI
+
+GenAI can make mistakes.
+
+Risks:
+- Hallucinated table names
+- Wrong SQL joins
+- Wrong aggregation level
+- Inefficient PySpark code
+- Missing null handling
+- Missing duplicates
+- Security issues
+- PII leakage
+- Wrong business assumptions
+- Outdated answers
+
+Never directly copy GenAI output to production.
+
+
+15. Security rules
+
+Do not paste:
+- Production credentials
+- Customer PII
+- Access tokens
+- Private keys
+- Internal secrets
+- Full production data dumps
+- Confidential business logic
+
+Safe inputs:
+- Dummy schema
+- Masked logs
+- Sample anonymized data
+- Generic error messages
+- Non-sensitive pipeline pattern
+
+
+16. Data Engineer responsibility
+
+A Data Engineer must:
+- Validate generated SQL/code
+- Check business logic
+- Test on sample data
+- Check performance
+- Handle nulls/duplicates/late data
+- Review security
+- Optimize before production
+- Document final solution
+
+
+17. Interview answer
+
+Generative AI is a type of AI that creates new content such as text, SQL, code, summaries, documentation, and test cases. It evolved from AI, Machine Learning, Deep Learning, transformer models, and Large Language Models. Traditional Machine Learning mainly predicts or classifies, while Generative AI creates new outputs based on prompts and context.
+
+For Data Engineering, GenAI is useful for generating SQL and PySpark drafts, creating data quality rules, summarizing logs, documenting pipelines, mapping schemas, generating test cases, and building metadata assistants. However, GenAI output must always be reviewed, tested, optimized, and secured before production use because it can hallucinate, produce inefficient code, or miss business rules.
+
+
+18. One-line memory
+
+AI is the broad field.
+ML learns patterns from data.
+Deep Learning uses neural networks.
+GenAI creates new content.
+LLMs generate language/code.
+RAG grounds GenAI using retrieved context.

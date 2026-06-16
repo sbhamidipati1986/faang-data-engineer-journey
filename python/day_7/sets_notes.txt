@@ -1,0 +1,283 @@
+Topic: Python Sets
+
+1. Definition
+
+A set is an unordered collection of unique elements.
+
+Example:
+orders = {"ORD001", "ORD002", "ORD003"}
+
+Important:
+- Sets store only unique values
+- Sets are unordered
+- Sets are mutable
+- Set elements must be hashable/immutable
+- Lists and dictionaries cannot be directly stored inside a set
+
+
+2. Why sets are useful in Data Engineering
+
+Sets are useful for:
+- Removing duplicates
+- Fast membership checks
+- Comparing source and target data
+- Finding missing records
+- Finding common records
+- Finding extra/unexpected records
+- Validating unique IDs
+
+Example:
+source_ids = {"C001", "C002", "C003"}
+target_ids = {"C001", "C002"}
+
+Missing in target:
+source_ids - target_ids
+= {"C003"}
+
+
+3. Creating a set
+
+Example:
+order_ids = {"ORD001", "ORD002", "ORD003"}
+
+Empty set:
+empty_set = set()
+
+Important:
+{} creates an empty dictionary, not an empty set.
+
+
+4. Removing duplicates using set
+
+Example:
+orders = ["ORD001", "ORD002", "ORD003", "ORD002", "ORD001"]
+
+unique_orders = set(orders)
+
+Output:
+{"ORD001", "ORD002", "ORD003"}
+
+Data Engineering use:
+Remove duplicate order IDs, customer IDs, file names, event IDs.
+
+
+5. Membership check
+
+Example:
+valid_customers = {"C001", "C002", "C003"}
+
+"C001" in valid_customers
+True
+
+"C999" in valid_customers
+False
+
+Why useful:
+Set membership is fast.
+Useful for validating IDs and filtering records.
+
+
+6. Add element
+
+Example:
+customers = {"C001", "C002"}
+customers.add("C003")
+
+Result:
+{"C001", "C002", "C003"}
+
+
+7. Remove element
+
+remove():
+Removes item.
+Throws error if item does not exist.
+
+Example:
+customers.remove("C001")
+
+discard():
+Removes item if present.
+Does not throw error if item does not exist.
+
+Example:
+customers.discard("C999")
+
+Best practice:
+Use discard when unsure whether element exists.
+
+
+8. Union
+
+Union means all unique values from both sets.
+
+Example:
+source_a = {"C001", "C002", "C003"}
+source_b = {"C003", "C004", "C005"}
+
+source_a | source_b
+
+Output:
+{"C001", "C002", "C003", "C004", "C005"}
+
+Alternative:
+source_a.union(source_b)
+
+Data Engineering use:
+Combine customer IDs from multiple sources.
+
+
+9. Intersection
+
+Intersection means common values in both sets.
+
+Example:
+active_customers = {"C001", "C002", "C003"}
+premium_customers = {"C003", "C004"}
+
+active_customers & premium_customers
+
+Output:
+{"C003"}
+
+Alternative:
+active_customers.intersection(premium_customers)
+
+Data Engineering use:
+Find customers present in both source and target.
+
+
+10. Difference
+
+Difference means values present in one set but not in another.
+
+Example:
+source_ids = {"C001", "C002", "C003", "C004"}
+target_ids = {"C001", "C002"}
+
+source_ids - target_ids
+
+Output:
+{"C003", "C004"}
+
+Data Engineering use:
+Find records missing in target.
+
+
+11. Symmetric difference
+
+Symmetric difference means values that are in either set, but not in both.
+
+Example:
+source_ids = {"C001", "C002", "C003"}
+target_ids = {"C002", "C003", "C004"}
+
+source_ids ^ target_ids
+
+Output:
+{"C001", "C004"}
+
+Data Engineering use:
+Find mismatched IDs between two systems.
+
+
+12. Finding duplicates using sets
+
+Logic:
+- Keep one set for seen values
+- Keep another set for duplicates
+
+Example:
+orders = ["ORD001", "ORD002", "ORD003", "ORD002", "ORD001"]
+
+seen = set()
+duplicates = set()
+
+For each order:
+- If order already in seen, add to duplicates
+- Else add to seen
+
+Final duplicates:
+{"ORD001", "ORD002"}
+
+
+13. Set operations summary
+
+A = {"C001", "C002", "C003"}
+B = {"C003", "C004"}
+
+Union:
+A | B
+All values from A and B
+
+Intersection:
+A & B
+Common values
+
+Difference:
+A - B
+Values in A but not in B
+
+Symmetric difference:
+A ^ B
+Values not common between A and B
+
+
+14. Data Engineering examples
+
+Example 1: Source vs Target validation
+
+source_ids = {"O1", "O2", "O3", "O4"}
+target_ids = {"O1", "O2"}
+
+missing_in_target = source_ids - target_ids
+
+Output:
+{"O3", "O4"}
+
+
+Example 2: Find extra records in target
+
+source_ids = {"O1", "O2"}
+target_ids = {"O1", "O2", "O999"}
+
+extra_in_target = target_ids - source_ids
+
+Output:
+{"O999"}
+
+
+Example 3: Find common records
+
+source_ids = {"O1", "O2", "O3"}
+target_ids = {"O2", "O3", "O4"}
+
+common = source_ids & target_ids
+
+Output:
+{"O2", "O3"}
+
+
+15. Important limitations
+
+Sets are unordered.
+So do not depend on position or index.
+
+Invalid:
+my_set[0]
+
+Sets cannot contain mutable objects like lists.
+
+Invalid:
+my_set = {[1, 2], [3, 4]}
+
+Valid:
+my_set = {(1, 2), (3, 4)}
+
+
+16. Interview answer
+
+A set in Python is an unordered collection of unique hashable elements. 
+It is useful when we need fast membership checks, duplicate removal, and comparison between datasets. 
+In Data Engineering, sets are useful for validating source vs target records, finding missing IDs, detecting duplicates, 
+and identifying common or extra records between systems.

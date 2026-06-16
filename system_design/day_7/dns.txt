@@ -1,0 +1,419 @@
+Topic: DNS
+
+1. Definition
+
+DNS stands for Domain Name System.
+
+DNS is a distributed naming system that converts human-readable domain names into IP addresses.
+
+Example:
+google.com → 172.217.24.14
+api.company.com → server IP address
+
+Simple meaning:
+DNS = phonebook of the internet
+Domain name → IP address
+
+2. Why DNS is needed
+
+Applications, browsers, APIs, Kafka clients, Spark jobs, and Airflow tasks usually connect using hostnames.
+
+Example:
+https://api.company.com/orders
+
+The system cannot connect directly using only the hostname.
+It first needs the IP address.
+
+DNS answers:
+Where is api.company.com?
+
+3. DNS resolution flow
+
+Full flow:
+
+Browser / Python / Airflow / Spark job
+↓
+Browser cache
+↓
+OS cache
+↓
+Local DNS config / resolver
+↓
+Recursive resolver
+↓
+Root DNS
+↓
+TLD DNS
+↓
+Authoritative DNS
+↓
+IP address returned
+
+Important:
+If the answer is cached at browser, OS, or recursive resolver level, the full Root → TLD → Authoritative flow may not happen.
+
+4. Local DNS config / resolver
+
+Local DNS config tells the machine which DNS resolver to ask.
+
+In Linux/WSL, it is commonly stored in:
+
+/etc/resolv.conf
+
+Example from my WSL:
+
+nameserver 10.255.255.254
+
+Meaning:
+My WSL asks 10.255.255.254 for DNS resolution.
+
+This is not Root DNS.
+It is my configured recursive resolver / DNS proxy.
+
+5. Recursive resolver
+
+The recursive resolver finds the DNS answer for the client.
+
+Examples:
+
+* ISP DNS
+* Company DNS
+* Google DNS: 8.8.8.8
+* Cloudflare DNS: 1.1.1.1
+* WSL/Windows DNS proxy: 10.255.255.254
+
+Client asks:
+Please find the IP address for google.com.
+
+Recursive resolver checks cache first.
+If not cached, it queries:
+Root DNS → TLD DNS → Authoritative DNS
+
+Recursive resolver stores:
+
+* Root hints
+* Temporary DNS cache
+
+Root hints:
+Root hints are a small configured list of root DNS server names and IP addresses.
+
+Example:
+a.root-servers.net
+b.root-servers.net
+...
+m.root-servers.net
+
+Cache:
+Temporary DNS answers stored based on TTL.
+
+Example:
+google.com → 172.217.24.14 for 58 seconds
+
+6. Root DNS
+
+Root DNS is the top starting point of the DNS hierarchy.
+
+Example root DNS servers:
+a.root-servers.net
+b.root-servers.net
+...
+m.root-servers.net
+
+Root DNS stores TLD delegation information.
+
+Example:
+.com → .com TLD name servers
+.in  → .in TLD name servers
+.org → .org TLD name servers
+
+Root DNS does not store final website IPs.
+
+Root DNS does not usually know:
+google.com → IP address
+
+Root DNS answers:
+For .com domains, ask the .com TLD DNS servers.
+
+7. TLD DNS
+
+TLD means Top-Level Domain.
+
+Examples:
+.com
+.in
+.org
+.net
+.io
+
+For [www.google.com](http://www.google.com):
+TLD = .com
+
+TLD DNS stores domain-to-authoritative-name-server mappings.
+
+Example:
+google.com → Google's authoritative name servers
+amazon.com → Amazon's authoritative name servers
+company.com → company's authoritative name servers
+
+TLD DNS does not usually store final IP addresses.
+
+TLD DNS answers:
+For google.com, ask Google's authoritative DNS servers.
+
+8. Who maintains TLD DNS?
+
+TLD DNS is maintained by registry operators.
+
+Examples:
+.com → Verisign
+.net → Verisign
+.org → Public Interest Registry
+.in  → .IN registry / NIXI
+
+TLD DNS stores delegation information, not usually final IP records.
+
+9. Authoritative DNS
+
+Authoritative DNS is the final source of truth for a domain.
+
+It stores actual DNS records.
+
+Examples:
+[www.company.com](http://www.company.com)  → IP address
+api.company.com  → load balancer / IP
+mail.company.com → mail server
+
+Authoritative DNS records:
+A      = domain to IPv4 address
+AAAA   = domain to IPv6 address
+CNAME  = alias to another hostname
+MX     = mail server
+TXT    = text/security/verification records
+NS     = name servers for the domain
+
+10. Who maintains Authoritative DNS?
+
+Authoritative DNS is maintained by the domain owner’s DNS provider.
+
+Examples:
+
+* Cloudflare DNS
+* AWS Route 53
+* Azure DNS
+* Google Cloud DNS
+* GoDaddy DNS
+* Namecheap DNS
+* Akamai DNS
+* Corporate internal DNS team
+
+Example:
+Domain bought from GoDaddy
+DNS managed in Cloudflare
+Application hosted in AWS
+
+Registrar = GoDaddy
+Authoritative DNS provider = Cloudflare
+Application server = AWS
+
+11. Where DNS is stored
+
+DNS is not stored in one place.
+It is distributed.
+
+Root DNS servers:
+Store TLD delegation information.
+
+TLD DNS servers:
+Store domain → authoritative name server mappings.
+
+Authoritative DNS servers:
+Store final DNS records for a domain.
+
+Local machine:
+Stores resolver config, temporary cache, and optional /etc/hosts entries.
+
+12. TTL
+
+TTL means Time To Live.
+
+TTL tells how long a DNS answer can be cached.
+
+Example from dig output:
+
+google.com. 58 IN A 172.217.24.14
+
+Meaning:
+google.com = domain
+58 = TTL in seconds
+A = IPv4 record
+172.217.24.14 = resolved IP address
+
+TTL = 58 seconds means the DNS answer can be cached for 58 seconds.
+
+High TTL:
+
+* Less DNS traffic
+* Faster repeated lookups
+* Slower failover or DNS changes
+
+Low TTL:
+
+* Faster failover
+* Faster migration
+* More DNS queries
+
+13. Who decides TTL?
+
+For application records like:
+
+api.company.com
+[www.company.com](http://www.company.com)
+
+TTL is decided by the domain owner / DNS admin / authoritative DNS provider.
+
+Example:
+api.company.com A 10.20.30.40 TTL = 300 seconds
+
+Recursive resolvers cache the answer based on this TTL.
+
+14. What happens if DNS servers are down?
+
+Recursive resolver down:
+The client cannot resolve new domains.
+
+One Root DNS server down:
+Usually okay. Resolver tries another root server.
+
+All Root DNS unavailable:
+Very serious. New DNS resolution can fail widely.
+
+TLD DNS down:
+Domains under that TLD may fail for new lookups.
+
+Authoritative DNS down:
+Only that domain is affected, unless cached answers still exist.
+
+Important:
+DNS uses redundancy and caching, so one server failure usually does not break everything.
+
+15. API and DNS relation
+
+API means Application Programming Interface.
+
+API allows one application to communicate with another application.
+
+Example API URL:
+https://api.company.com/customers
+
+Breakdown:
+https = protocol
+api.company.com = hostname
+/customers = API path
+
+DNS happens before API communication.
+
+Flow:
+Python / Airflow / Spark job
+↓
+https://api.company.com/customers
+↓
+DNS resolves api.company.com → IP address
+↓
+Connect to IP on port 443
+↓
+Send HTTP GET request
+↓
+API server returns JSON
+
+Simple:
+DNS = Where is api.company.com?
+API = Give me customer data from /customers.
+
+16. Data Engineering relevance
+
+Data pipelines connect to systems using hostnames.
+
+Examples:
+Kafka broker       → kafka-prod.company.com
+Postgres DB        → postgres-primary.company.com
+Airflow            → airflow.company.com
+Spark cluster      → spark-master.company.com
+Trino              → trino.company.com
+Vendor API         → api.vendor.com
+Cloud storage      → storage endpoint
+
+If DNS fails, pipeline may fail with errors like:
+Unknown host
+Name or service not known
+Temporary failure in name resolution
+Could not resolve hostname
+Connection timeout
+
+DNS is useful for Data Engineers because:
+
+* Pipelines connect to Kafka, DBs, APIs, cloud storage, Spark, Airflow, and Trino using hostnames
+* DNS helps debug unknown host and name resolution errors
+* TTL matters during database failover and migration
+* Kubernetes and Docker use DNS for service discovery
+* Private endpoints and internal company domains depend on DNS
+* Wrong DNS can break pipelines even when code is correct
+
+17. Useful commands
+
+Check local DNS resolver:
+cat /etc/resolv.conf
+
+Check local hosts file:
+cat /etc/hosts
+
+Resolve domain:
+dig google.com
+
+Resolve A record:
+dig google.com A
+
+Check root DNS servers:
+dig NS .
+
+Check .com TLD DNS:
+dig NS com.
+
+Check authoritative DNS for google.com:
+dig NS google.com
+
+Show full DNS resolution path:
+dig +trace google.com
+
+Check API/vendor hostname:
+dig api.vendor.com
+
+Check port connectivity:
+nc -vz hostname port
+
+18. My dig output example
+
+Command:
+dig google.com
+
+Output:
+google.com. 58 IN A 172.217.24.14
+SERVER: 10.255.255.254#53
+Query time: 32 msec
+
+Meaning:
+google.com = domain
+58 = TTL in seconds
+A = IPv4 record
+172.217.24.14 = resolved IP
+10.255.255.254 = my WSL recursive resolver / DNS proxy
+53 = DNS port
+UDP = DNS protocol used
+32 msec = DNS query time
+
+19. Final interview answer
+
+DNS is a distributed naming system that translates domain names into IP addresses. When a client needs to connect to a hostname, it first checks local caches. If the answer is not cached, the request goes to a recursive resolver. The resolver checks its cache, and if needed, queries the DNS hierarchy: Root DNS, TLD DNS, and Authoritative DNS.
+
+Root DNS points the resolver to the correct TLD DNS server, such as .com or .in. TLD DNS points the resolver to the authoritative DNS servers for the domain. The authoritative DNS server returns final records like A, CNAME, MX, or TXT. The result is cached based on TTL.
+
+For Data Engineering, DNS is important because pipelines connect to Kafka, databases, APIs, cloud storage, Spark, Airflow, and Trino using hostnames. If DNS resolution fails or returns the wrong IP, pipelines can fail even when the application code is correct.
