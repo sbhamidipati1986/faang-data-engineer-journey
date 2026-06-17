@@ -1,0 +1,346 @@
+DAY 8 - SYSTEM DESIGN NOTES
+TOPIC: CDN (CONTENT DELIVERY NETWORK)
+
+1. What is CDN?
+
+CDN stands for Content Delivery Network.
+
+A CDN is a distributed network of edge servers placed in different geographic locations to deliver content faster to users.
+
+Instead of every user going to the main origin server, the user gets content from the nearest CDN edge server.
+
+Example:
+
+Without CDN:
+Hyderabad user -> US origin server -> content
+
+With CDN:
+Hyderabad user -> Mumbai CDN edge server -> content
+
+
+2. Why do we need CDN?
+
+CDN is used to:
+
+- Reduce latency
+- Reduce load on origin server
+- Improve scalability
+- Improve availability
+- Deliver static content faster
+- Serve users from nearby locations
+
+CDN is commonly used for:
+
+- Images
+- Videos
+- CSS files
+- JavaScript files
+- Fonts
+- Static HTML
+- Software downloads
+- API responses in some cases
+
+
+3. Important CDN components
+
+Origin Server:
+The original source where the content is stored.
+
+Examples:
+- Web server
+- Application server
+- AWS S3
+- Azure Blob Storage
+- GCS bucket
+
+Edge Server:
+A CDN server located close to users.
+
+Examples:
+- Mumbai edge server
+- Singapore edge server
+- London edge server
+
+The edge server stores cached copies of content and serves users quickly.
+
+
+4. How CDN works
+
+Step 1:
+User requests a file using a CDN URL.
+
+Example:
+cdn.myapp.com/images/product1.png
+
+Step 2:
+DNS routes the user to the nearest CDN edge server.
+
+Step 3:
+The edge server checks whether the content is already available in cache.
+
+Step 4:
+If content is available, it returns the content immediately.
+This is called a cache hit.
+
+Step 5:
+If content is not available, the CDN fetches it from the origin server.
+This is called a cache miss.
+
+Step 6:
+After fetching from origin, CDN stores the content in the edge cache and serves it to the user.
+
+
+5. Cache Hit
+
+Cache hit means the requested content is already available in the CDN edge server.
+
+Example:
+
+User requests:
+product1.png
+
+Mumbai edge already has product1.png.
+
+So the CDN returns it directly without going to origin.
+
+Benefit:
+- Fast response
+- Less origin load
+- Lower latency
+
+
+6. Cache Miss
+
+Cache miss means the requested content is not available in the CDN edge server.
+
+Example:
+
+User requests:
+product2.png
+
+Mumbai edge does not have product2.png.
+
+So CDN fetches it from the origin server, stores a copy, and then returns it to the user.
+
+Cache miss is slower than cache hit because CDN has to contact the origin server.
+
+
+7. TTL - Time To Live
+
+TTL means how long CDN should keep content in cache.
+
+Example:
+
+logo.png -> TTL 7 days
+product_price.json -> TTL 30 seconds
+video.mp4 -> TTL 1 day
+
+High TTL:
+- Faster performance
+- Less origin load
+- But stale data risk is high
+
+Low TTL:
+- Fresher data
+- More origin calls
+- More load on origin
+
+
+8. CDN is not full replication
+
+CDN is not always full server replication.
+
+CDN does not copy the entire application, database, or all files to every edge location.
+
+CDN usually caches only requested or frequently accessed content.
+
+Origin server is the source of truth.
+CDN edge server keeps temporary cached copies.
+
+Important line:
+
+CDN is replication of content/cache, not full replication of application logic or database.
+
+
+9. CDN cache vs normal replication
+
+Replication:
+- Same data is copied to multiple servers
+- Usually used for high availability and failover
+- Example: PostgreSQL primary-replica setup
+- Replica may be promoted if primary fails
+
+CDN Cache:
+- Frequently requested content is cached at edge locations
+- Used for faster delivery
+- Not always a full copy
+- Cache can expire based on TTL
+- Cache can be removed if space is needed
+
+
+10. Why is CDN called cache if it is also a copy?
+
+CDN content is called cache because:
+
+- It is temporary
+- It is not always complete
+- It may expire after TTL
+- It may be evicted if space is needed
+- It may exist only in some edge locations
+- It may become stale
+
+So CDN is an on-demand temporary copy, not a permanent full replica.
+
+
+11. Cache does not always mean memory
+
+Cache does not always mean RAM/memory.
+
+Cache means a faster or closer copy of data compared to the original source.
+
+Cache can be stored in:
+
+- RAM
+- SSD
+- Disk
+- Browser cache
+- CDN edge storage
+- Redis
+- Application cache
+
+In CDN, cached content may be stored in memory, SSD, or disk depending on the file size, popularity, and CDN provider.
+
+The main benefit of CDN cache is not only memory speed.
+The main benefit is serving data from a nearby edge location instead of a far origin server.
+
+
+12. CDN and stale data
+
+CDN improves performance but can create stale data issues.
+
+Example:
+
+Product price changed in origin.
+CDN TTL is 5 minutes.
+Users may still see the old price for 5 minutes because CDN is serving cached data.
+
+Reason:
+CDN cache has not expired yet.
+
+Solutions:
+- Use lower TTL for frequently changing data
+- Use cache invalidation
+- Use versioned URLs
+- Avoid caching highly sensitive dynamic data
+
+
+13. Cache Invalidation
+
+Cache invalidation means removing old cached content from CDN before TTL expires.
+
+Example:
+
+Old file:
+app.js
+
+New file deployed:
+app.js
+
+If CDN still serves old app.js, users may get old behavior.
+
+Solution:
+Invalidate CDN cache.
+
+Better solution:
+Use versioned file names.
+
+Example:
+app_v1.js
+app_v2.js
+
+
+14. CDN trade-off
+
+Main trade-off:
+
+Performance vs Freshness
+
+High TTL:
+- Better performance
+- Lower origin load
+- Higher stale data risk
+
+Low TTL:
+- Fresher data
+- Higher origin load
+- More requests to origin
+
+
+15. CDN in Data Engineering
+
+CDN can impact data engineering pipelines.
+
+Examples:
+
+1. API ingestion:
+If an API is behind CDN, pipeline may read cached/stale data.
+
+2. File ingestion:
+Reference files such as country_codes.csv or product_catalog.json may be served from CDN.
+
+3. Data freshness:
+If CDN TTL is high, pipeline may not receive latest data immediately.
+
+4. Troubleshooting:
+Data engineers may need to check:
+- Cache hit ratio
+- Cache miss ratio
+- TTL
+- Origin latency
+- Edge latency
+- Cache invalidation status
+
+
+16. Simple CDN Flow
+
+User -> DNS -> Nearest CDN Edge -> Cache Check
+
+If cache hit:
+CDN Edge -> User
+
+If cache miss:
+CDN Edge -> Origin Server -> CDN Edge -> User
+
+
+17. Interview Answer
+
+A CDN is a geographically distributed network of edge servers that caches content closer to users. When a user requests content, DNS routes the request to the nearest CDN edge server. If the content is available in the edge cache, it is returned immediately. If not, the CDN fetches it from the origin server, stores it based on TTL, and returns it to the user.
+
+CDN reduces latency, improves scalability, reduces origin server load, and improves availability. However, because CDN serves cached copies, it can sometimes return stale data. This is controlled using TTL, cache invalidation, and versioned file names.
+
+
+18. Key One-Liners
+
+CDN = Content Delivery Network.
+
+CDN serves content from edge servers close to users.
+
+CDN is not full server replication.
+
+CDN cache is a temporary nearby copy of content.
+
+Origin server is the source of truth.
+
+Cache hit means data is available in CDN.
+
+Cache miss means CDN must fetch data from origin.
+
+TTL controls how long CDN keeps cached content.
+
+CDN improves performance but can create stale data issues.
+
+Replication keeps systems synchronized; CDN caching keeps frequently requested content closer to users.
+
+CDN cache is a copy, but not a full permanent replica.
+
+Cache does not always mean memory; cache means faster or closer access.

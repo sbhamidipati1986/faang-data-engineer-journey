@@ -1,0 +1,463 @@
+DAY 8 - PYTHON NOTES
+TOPIC: DICTIONARIES
+
+1. What is a dictionary?
+
+A dictionary is a Python data structure that stores data in key-value pairs.
+
+Syntax:
+
+dictionary_name = {
+    key1: value1,
+    key2: value2,
+    key3: value3
+}
+
+Example:
+
+employee = {
+    "id": 101,
+    "name": "Surya",
+    "role": "Data Engineer",
+    "city": "Hyderabad"
+}
+
+Here:
+
+"id"   -> 101
+"name" -> "Surya"
+"role" -> "Data Engineer"
+"city" -> "Hyderabad"
+
+
+2. Why dictionaries are important
+
+Dictionaries are very important in data engineering because they provide fast lookup.
+
+Common use cases:
+
+1. Lookup table
+2. Count values
+3. Group records
+4. Detect duplicates
+5. Join small datasets
+6. Store configuration
+7. Store JSON-like data
+8. Map one value to another value
+
+Examples:
+
+customer_id -> customer_details
+order_id    -> order_details
+status      -> count
+city        -> total_sales
+column_name -> data_type
+
+
+3. Dictionary key and value
+
+A dictionary has keys and values.
+
+Example:
+
+employee = {
+    "id": 101,
+    "name": "Amit"
+}
+
+Keys:
+"id", "name"
+
+Values:
+101, "Amit"
+
+Access value using key:
+
+employee["name"]
+
+Output:
+Amit
+
+
+4. Dictionary keys must be unique
+
+Dictionary keys cannot be duplicated.
+
+Example:
+
+data = {
+    "id": 101,
+    "id": 102
+}
+
+Final dictionary:
+
+{"id": 102}
+
+The second value overwrites the first value.
+
+Important:
+Keys are unique.
+Values can be duplicated.
+
+
+5. Accessing dictionary values
+
+Method 1: using square brackets
+
+employee["name"]
+
+If the key exists, it returns the value.
+
+If the key does not exist, it gives KeyError.
+
+Example:
+
+employee["salary"]
+
+This gives error if salary key is not present.
+
+
+Method 2: using get()
+
+employee.get("name")
+
+If the key exists, it returns the value.
+
+If the key does not exist, it returns None.
+
+Example:
+
+employee.get("salary")
+
+Output:
+None
+
+We can also provide default value:
+
+employee.get("salary", 0)
+
+Output:
+0
+
+
+6. Add new key-value pair
+
+Example:
+
+employee["city"] = "Hyderabad"
+
+This adds a new key called city.
+
+
+7. Update existing value
+
+Example:
+
+employee["role"] = "Senior Data Engineer"
+
+If role already exists, its value is updated.
+
+
+8. Delete key-value pair
+
+Example:
+
+del employee["city"]
+
+This removes the key city and its value.
+
+
+9. Check if key exists
+
+Example:
+
+if "city" in employee:
+    print("City exists")
+
+This checks only keys, not values.
+
+
+10. Loop through dictionary
+
+Loop through keys:
+
+for key in employee:
+    print(key)
+
+Loop through values:
+
+for value in employee.values():
+    print(value)
+
+Loop through key-value pairs:
+
+for key, value in employee.items():
+    print(key, value)
+
+
+11. Dictionary as counter
+
+Dictionaries are commonly used to count values.
+
+Example:
+
+statuses = ["SUCCESS", "FAILED", "SUCCESS", "PENDING"]
+
+Expected count:
+
+{
+    "SUCCESS": 2,
+    "FAILED": 1,
+    "PENDING": 1
+}
+
+Logic:
+
+Start with empty dictionary.
+
+status_count = {}
+
+For each status:
+- If status is not present, initialize count as 0
+- Add 1
+
+Using get():
+
+status_count[status] = status_count.get(status, 0) + 1
+
+Meaning:
+
+If status exists, take existing count.
+If status does not exist, start from 0.
+Then add 1.
+
+
+12. Dictionary for duplicate detection
+
+A dictionary can track already seen values.
+
+Example:
+
+seen = {}
+
+For each order_id:
+- If order_id is already in seen, it is duplicate
+- Else add order_id to seen
+
+This is useful for checking duplicate records in data pipelines.
+
+
+13. Dictionary as lookup table
+
+Dictionaries are useful for fast lookup.
+
+Example:
+
+customer_lookup = {
+    1: {"name": "Amit", "city": "Hyderabad"},
+    2: {"name": "Neha", "city": "Bangalore"}
+}
+
+Now we can quickly get customer details:
+
+customer_lookup.get(1)
+
+This is similar to joining orders with customers using customer_id.
+
+
+14. Dictionary join concept
+
+In data engineering, small reference data can be converted into a dictionary.
+
+Example:
+
+customers table:
+customer_id, name, city
+
+orders table:
+order_id, customer_id, amount
+
+Create lookup:
+
+customer_id -> customer details
+
+Then for each order:
+- Take customer_id
+- Search in customer_lookup
+- Add customer name and city to order
+
+This is similar to LEFT JOIN.
+
+
+15. Dictionary and JSON
+
+Python dictionaries look similar to JSON.
+
+Python dictionary:
+
+{
+    "order_id": "O1",
+    "amount": 1000
+}
+
+JSON:
+
+{
+    "order_id": "O1",
+    "amount": 1000
+}
+
+Important:
+JSON data from APIs is commonly converted into Python dictionaries.
+
+
+16. Dictionary time complexity
+
+Dictionary lookup is very fast.
+
+Average lookup time:
+
+O(1)
+
+This means dictionary is usually faster than searching through a list.
+
+Example:
+
+List search:
+Check one by one.
+
+Dictionary lookup:
+Directly access using key.
+
+This is why dictionaries are used in:
+- Two sum problem
+- Duplicate detection
+- Frequency counting
+- Lookup joins
+
+
+17. Common dictionary methods
+
+dict.keys()
+Returns all keys.
+
+dict.values()
+Returns all values.
+
+dict.items()
+Returns key-value pairs.
+
+dict.get(key)
+Returns value if key exists, else None.
+
+dict.get(key, default)
+Returns value if key exists, else default.
+
+dict.update(other_dict)
+Updates dictionary with another dictionary.
+
+dict.pop(key)
+Removes key and returns value.
+
+
+18. Data engineering examples
+
+Example 1: Count orders by status
+
+Input:
+SUCCESS, FAILED, SUCCESS, PENDING
+
+Output:
+SUCCESS -> 2
+FAILED  -> 1
+PENDING -> 1
+
+
+Example 2: Count orders by customer
+
+Input:
+customer_id 1, 2, 1, 3, 2, 1
+
+Output:
+1 -> 3
+2 -> 2
+3 -> 1
+
+
+Example 3: Detect duplicate order IDs
+
+Input:
+O1, O2, O3, O2, O4, O1
+
+Output:
+O2, O1
+
+
+Example 4: Lookup customer name by customer_id
+
+Input:
+customer_id = 1
+
+Lookup:
+1 -> Amit
+
+Output:
+Amit
+
+
+Example 5: Join orders with customers
+
+Orders:
+order_id, customer_id, amount
+
+Customers:
+customer_id, name, city
+
+Output:
+order_id, customer_id, customer_name, city, amount
+
+
+19. Important mistakes to avoid
+
+Mistake 1:
+
+Using [] for missing key.
+
+employee["salary"]
+
+This can give KeyError.
+
+Use:
+
+employee.get("salary", 0)
+
+
+Mistake 2:
+
+Forgetting that keys are unique.
+
+If same key appears again, old value is overwritten.
+
+
+Mistake 3:
+
+Using list when dictionary lookup is better.
+
+For lookup and counting, dictionary is usually better.
+
+
+Mistake 4:
+
+Not checking missing customer_id during join.
+
+Use:
+
+customer_lookup.get(customer_id)
+
+Then handle None.
+
+
+20. Interview explanation
+
+A dictionary in Python stores data as key-value pairs. It is useful when we need fast lookup, counting, grouping, duplicate detection, or joining small reference datasets. Dictionary keys are unique and lookup is usually O(1). In data engineering, dictionaries are commonly used to count statuses, detect duplicate order IDs, create lookup tables, and process JSON/API data.
