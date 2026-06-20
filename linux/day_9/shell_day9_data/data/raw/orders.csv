@@ -1,0 +1,6 @@
+order_id,customer_id,city,amount,status
+O1001,C001,Hyderabad,1200,SUCCESS
+O1002,C002,Bangalore,3500,FAILED
+O1003,C003,Chennai,2200,SUCCESS
+O1004,C001,Hyderabad,800,FAILED
+O1005,C004,Pune,5100,SUCCESS

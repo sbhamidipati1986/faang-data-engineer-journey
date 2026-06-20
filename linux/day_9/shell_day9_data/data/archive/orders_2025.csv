@@ -1,0 +1,3 @@
+order_id,customer_id,city,amount,status
+O0901,C009,Delhi,900,SUCCESS
+O0902,C010,Mumbai,1500,FAILED

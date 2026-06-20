@@ -1,0 +1,18 @@
+from flask import Flask
+import socket
+import os
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    hostname = socket.gethostname()
+    replica_name = os.environ.get("REPLICA_NAME", hostname)
+    return f"Response from {replica_name}, container hostname={hostname}\n"
+
+@app.route("/health")
+def health():
+    return "OK\n", 200
+
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000)

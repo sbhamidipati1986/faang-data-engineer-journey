@@ -1,0 +1,4 @@
+INFO API server started
+ERROR 500 /orders
+ERROR 503 /payments
+WARN High latency /customers

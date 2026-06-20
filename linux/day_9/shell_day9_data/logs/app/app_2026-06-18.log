@@ -1,0 +1,5 @@
+INFO Application started
+INFO Connected to database
+WARN Slow query detected
+ERROR Payment service timeout
+INFO Retry successful
