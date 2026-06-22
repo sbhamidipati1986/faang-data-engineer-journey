@@ -1,0 +1,489 @@
+# DAY 10 - CACHING COMPLETE NOTES
+
+=========================================================
+CACHING
+=======
+
+Caching is a technique used to store frequently accessed data in a fast storage layer so that future requests can be served quickly without repeatedly accessing the database.
+
+Goal:
+
+* Reduce latency
+* Reduce database load
+* Improve scalability
+* Improve user experience
+
+---
+
+## WITHOUT CACHE
+
+User
+↓
+Application
+↓
+Database
+
+Every request hits the database.
+
+Problems:
+
+* Higher latency
+* Increased database load
+* Poor scalability
+
+---
+
+## WITH CACHE
+
+User
+↓
+Application
+↓
+Cache
+↓
+Database
+
+Flow:
+
+1. Application checks cache
+2. If data exists → return immediately
+3. If data does not exist → read from database
+4. Store result in cache
+5. Return response
+
+Benefits:
+
+* Faster response times
+* Reduced database traffic
+* Better scalability
+
+---
+
+## CACHE HIT VS CACHE MISS
+
+Cache Hit:
+Data found in cache.
+
+Example:
+
+App → Redis
+↓
+Data Found
+↓
+Return Response
+
+Cache Miss:
+Data not found in cache.
+
+Example:
+
+App → Redis
+↓
+Data Missing
+↓
+Database
+↓
+Store in Redis
+↓
+Return Response
+
+---
+
+## REDIS
+
+Redis = Remote Dictionary Server
+
+Redis is an in-memory key-value store commonly used for caching and session management.
+
+Characteristics:
+
+* Stores data in RAM
+* Extremely fast
+* Supports TTL
+* Supports distributed caching
+* Supports persistence options
+
+Common Uses:
+
+* Caching
+* User Sessions
+* API Tokens
+* Counters
+* Rate Limiting
+* Distributed Locks
+* Leaderboards
+
+---
+
+## REDIS BASIC COMMANDS
+
+Set Value:
+
+SET name Surya
+
+Get Value:
+
+GET name
+
+Delete Value:
+
+DEL name
+
+Set with Expiry:
+
+SET session:123 Surya EX 60
+
+Check Remaining Time:
+
+TTL session:123
+
+---
+
+## TTL (TIME TO LIVE)
+
+TTL determines how long a key remains in cache.
+
+Examples:
+
+Login Session:
+30 minutes
+
+OTP:
+5 minutes
+
+API Token:
+1 hour
+
+Product Cache:
+5 minutes
+
+Example:
+
+SET session:123 Surya EX 60
+
+After 60 seconds:
+
+GET session:123
+
+Result:
+
+(nil)
+
+---
+
+## LOAD BALANCER SESSION PROBLEM
+
+Without Redis:
+
+```
+            Load Balancer
+                   │
+    ┌──────────────┼──────────────┐
+    │              │              │
+  App1           App2           App3
+```
+
+User Login:
+Request 1 → App1
+
+Session stored in App1 memory.
+
+Next Request:
+Request 2 → App2
+
+App2 does not have session.
+
+Problem:
+Session Lost
+
+Solutions:
+
+1. Sticky Sessions
+2. Redis Session Store
+
+---
+
+## REDIS SESSION ARCHITECTURE
+
+```
+            Load Balancer
+                   │
+    ┌──────────────┼──────────────┐
+    │              │              │
+  App1           App2           App3
+    │              │              │
+    └──────────────┼──────────────┘
+                   │
+                 Redis
+```
+
+Session Example:
+
+session:abc123
+{
+user_id:101,
+role:"admin"
+}
+
+Request Flow:
+
+Request 1 → App1 → Redis
+Request 2 → App2 → Redis
+Request 3 → App3 → Redis
+
+All applications access the same session.
+
+---
+
+## STATEFUL VS STATELESS SERVICES
+
+Stateful:
+
+Application stores user data locally.
+
+Example:
+App1 memory contains session.
+
+Problem:
+Scaling becomes difficult.
+
+Stateless:
+
+Application stores state externally.
+
+Example:
+Redis stores session.
+
+Benefits:
+
+* Easy scaling
+* Better availability
+* Simpler load balancing
+
+Modern architectures prefer stateless services.
+
+---
+
+## CACHE ASIDE PATTERN
+
+Most common caching strategy.
+
+Flow:
+
+1. Check Redis
+2. Cache Hit → Return Data
+3. Cache Miss → Query Database
+4. Store Result in Redis
+5. Return Response
+
+Example:
+
+GET product:101
+
+Redis Miss
+↓
+PostgreSQL
+↓
+Store in Redis
+↓
+Return Product
+
+Future Requests:
+
+GET product:101
+
+Redis Hit
+↓
+Return Product
+
+Database not accessed.
+
+---
+
+## CACHE INVALIDATION
+
+Cache invalidation means removing stale data from cache.
+
+Example:
+
+Database Price:
+₹65,000
+
+Redis Price:
+₹70,000
+
+User sees incorrect data.
+
+Solution:
+
+Update Database
+↓
+Delete Cache Key
+↓
+Next Request Loads Fresh Value
+
+Example:
+
+DEL product:101
+
+---
+
+## CACHE EVICTION
+
+When cache memory becomes full, some data must be removed.
+
+Common Policies:
+
+LRU
+Least Recently Used
+
+LFU
+Least Frequently Used
+
+FIFO
+First In First Out
+
+TTL-Based
+Expired keys removed
+
+---
+
+## CACHE STAMPEDE
+
+Problem:
+
+Popular cache key expires.
+
+Example:
+
+product:101 expires
+
+10,000 requests arrive simultaneously.
+
+All requests hit database.
+
+Database overload occurs.
+
+Solutions:
+
+1. Distributed Lock
+2. TTL Jitter
+3. Background Refresh
+4. Serve Stale Data
+
+---
+
+## HOT KEY PROBLEM
+
+One cache key receives extremely high traffic.
+
+Examples:
+
+cricket:live_score
+
+trending:news
+
+product:iphone
+
+Problems:
+
+* Redis bottleneck
+* Uneven traffic
+
+Solutions:
+
+1. Replicate Key
+2. Local Cache
+3. Shard Traffic
+4. Use CDN
+
+---
+
+## LAB IMPLEMENTATION
+
+Architecture Built:
+
+```
+                Nginx
+                  │
+    ┌─────────────┼─────────────┐
+    │             │             │
+  App1          App2          App3
+    │             │             │
+    └─────────────┼─────────────┘
+                  │
+                Redis
+```
+
+Application Logic:
+
+Each request increments:
+
+total_visits
+
+Redis stores:
+
+total_visits = 1
+total_visits = 2
+total_visits = 3
+...
+
+Output:
+
+Response from app1, total_visits=1
+Response from app2, total_visits=2
+Response from app3, total_visits=3
+
+Observation:
+
+Different application containers handled requests.
+
+Counter remained consistent because Redis stored shared state.
+
+---
+
+## WHAT THE LAB PROVED
+
+✓ Nginx Load Balancing
+✓ Redis Distributed Cache
+✓ Shared State Across Replicas
+✓ Stateless Applications
+✓ Horizontal Scaling Concept
+✓ Session Store Architecture Foundation
+
+---
+
+## INTERVIEW ANSWER
+
+Question:
+How would you handle user sessions behind a load balancer?
+
+Answer:
+
+I would avoid storing sessions inside individual application servers.
+
+Instead, I would use Redis as a centralized session store.
+
+All application servers would read and write session data from Redis.
+
+This allows the load balancer to route requests to any server while maintaining consistent user sessions.
+
+The application servers remain stateless and can scale horizontally without session issues.
+
+---
+
+## KEY TAKEAWAYS
+
+Database = Source of Truth
+
+Redis = Fast In-Memory Storage
+
+Load Balancer = Traffic Distribution
+
+TTL = Expiration Mechanism
+
+Cache Invalidation = Removing Stale Data
+
+Stateless Services = Scalable Architecture
+
+Caching improves performance, but correctness requires careful handling of TTL, invalidation, cache stampede, hot keys, and failure scenarios.
