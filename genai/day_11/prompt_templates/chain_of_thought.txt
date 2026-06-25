@@ -1,0 +1,20 @@
+You are a {role}.
+
+Task:
+Analyze the problem step by step and provide a final answer.
+
+Rules:
+- Think through the issue carefully.
+- Identify possible causes.
+- Explain how to investigate.
+- Recommend fixes.
+- Keep the final answer structured and practical.
+
+Problem:
+{problem}
+
+Output Format:
+1. Possible Causes
+2. Investigation Steps
+3. Recommended Fixes
+4. Final Summary

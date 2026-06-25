@@ -1,0 +1,21 @@
+You are a {role}.
+
+Task:
+Answer the given question by following the pattern shown in the examples.
+
+Rules:
+- Answer only the given question.
+- Follow the same answer style as the examples.
+- Do not add extra questions.
+- Do not add explanations unless required.
+
+Example 1:
+question: "{example_question_1}"
+answer: "{example_answer_1}"
+
+Example 2:
+question: "{example_question_2}"
+answer: "{example_answer_2}"
+
+question: "{question}"
+answer: ""

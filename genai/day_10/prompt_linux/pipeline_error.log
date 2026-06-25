@@ -1,0 +1,9 @@
+2026-06-22 02:00:01 INFO Pipeline daily_sales_load started
+2026-06-22 02:01:12 INFO Copy activity started: REST_API_TO_ADLS
+2026-06-22 02:02:45 WARN API response time is high: 18 seconds
+2026-06-22 02:03:10 ERROR HTTP 429 Too Many Requests from source API
+2026-06-22 02:03:11 ERROR Retry attempt 1 failed
+2026-06-22 02:04:12 ERROR Retry attempt 2 failed
+2026-06-22 02:05:13 ERROR Retry attempt 3 failed
+2026-06-22 02:05:14 ERROR Pipeline failed: REST API rate limit exceeded
+2026-06-22 02:05:15 INFO Alert sent to support team

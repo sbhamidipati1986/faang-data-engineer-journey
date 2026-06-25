@@ -1,0 +1,363 @@
+# DAY 13 - DATABASE SCALING COMPLETE NOTES
+
+=========================================================
+DATABASE SCALING
+================
+
+Database Scaling = Techniques used to handle increasing
+data volume, users, reads, and writes while maintaining
+performance and availability.
+
+Goals:
+
+* Handle millions of users
+* Handle billions of records
+* Reduce latency
+* Improve availability
+* Increase throughput
+
+---
+
+## WHY DATABASES BECOME SLOW
+
+Reasons:
+
+* High CPU utilization
+* High Memory utilization
+* Disk I/O bottleneck
+* Network bottleneck
+* Too many concurrent connections
+* Lock contention
+* Large table scans
+* Expensive joins
+* Too many reads
+* Too many writes
+
+---
+
+## VERTICAL SCALING (SCALE UP)
+
+Increase resources of the SAME database server.
+
+Example:
+
+8 CPU + 32 GB RAM
+↓
+32 CPU + 256 GB RAM
+
+Advantages
+
+* Easy
+* No application changes
+* No routing logic
+
+Disadvantages
+
+* Hardware limit
+* Expensive
+* Single point of failure
+
+Use When
+
+* Small or medium applications
+* Initial scaling
+
+---
+
+## HORIZONTAL SCALING (SCALE OUT)
+
+Increase capacity by adding multiple database servers.
+
+Advantages
+
+* Almost unlimited scalability
+* Better availability
+* Fault tolerance
+
+Disadvantages
+
+* Complex
+* Routing required
+* Data consistency challenges
+
+---
+
+## READ REPLICAS
+
+Primary Database
+│
+├────────────┐
+▼            ▼
+Replica 1       Replica 2
+
+Writes:
+Primary only
+
+Reads:
+Replicas
+
+Advantages
+
+* Read scalability
+* High availability
+* Reduced load on primary
+
+Disadvantages
+
+* Replication lag
+* Eventual consistency
+
+Example:
+95% Reads
+5% Writes
+
+Solution:
+Primary handles writes.
+Replicas handle reads.
+
+---
+
+## PARTITIONING
+
+Partitioning = Splitting one large table into multiple
+partitions INSIDE the same database.
+
+Example:
+
+Orders Table
+
+Orders_2024
+
+Orders_2025
+
+Orders_2026
+
+Benefits
+
+* Faster queries
+* Less data scanned
+* Easier maintenance
+
+Examples
+
+* Partition by Year
+* Partition by Month
+* Partition by Region
+
+---
+
+## SHARDING
+
+Sharding = Splitting data across MULTIPLE independent
+database servers.
+
+Example:
+
+Customer IDs
+1–1M      → Shard 1
+1M–2M     → Shard 2
+2M–3M     → Shard 3
+
+Each shard has:
+
+* Primary (writes)
+* One or more Read Replicas
+
+Application/Router decides which shard to use.
+
+Example:
+
+shard = customer_id % number_of_shards
+
+Advantages
+
+* Read scaling
+* Write scaling
+* Storage scaling
+
+Challenges
+
+* Routing
+* Rebalancing
+* Cross-shard joins
+* Transactions across shards
+
+Important:
+Sharding is NOT automatic in most traditional relational
+databases. The application, middleware, or distributed
+database layer usually routes requests.
+
+---
+
+## PARTITIONING vs SHARDING
+
+Partitioning
+
+* Same database
+* Same server (or managed internally)
+* Improves query performance
+* Internal split
+
+Sharding
+
+* Multiple databases
+* Multiple servers
+* Improves read/write scalability
+* External split
+
+---
+
+CQRS
+(Command Query Responsibility Segregation)
+------------------------------------------
+
+Separate Write Model and Read Model.
+
+Example
+
+Writes
+
+* Create Order
+* Update Order
+* Cancel Order
+
+↓
+
+Write Database
+
+↓
+
+Events (Kafka)
+
+↓
+
+Read Database
+
+↓
+
+Reads
+
+* Order History
+* Dashboard
+* Reports
+* Search
+
+Advantages
+
+* Read optimization
+* Write optimization
+* Independent scaling
+
+Disadvantages
+
+* Eventual consistency
+* More complex architecture
+
+Use When
+Read and write workloads differ significantly.
+
+---
+
+## POLYGLOT PERSISTENCE
+
+Use different storage technologies for different workloads.
+
+Example:
+
+Orders            → PostgreSQL
+Cache             → Redis
+Search            → Elasticsearch
+Streaming         → Kafka
+Analytics         → Databricks
+Data Lake         → ADLS / S3
+
+Advantages
+
+* Best tool for each workload
+* Better performance
+* Better scalability
+
+Disadvantages
+
+* More operational complexity
+* Multiple technologies to manage
+
+---
+
+## AMAZON ORDERS DATABASE DESIGN
+
+Vertical Scaling
+
+* Initial stages only
+
+Read Replicas
+
+* Yes
+* Scale reads
+
+Partitioning
+
+* Historical orders by year/month
+
+Sharding
+
+* By customer_id, order_id, or region
+* Each shard has its own primary and replicas
+
+CQRS
+
+* Separate order placement from order history/reporting
+
+Polyglot Persistence
+
+* PostgreSQL → Orders
+* Redis → Cache
+* Kafka → Events
+* Databricks → Analytics
+* ADLS/S3 → Data Lake
+
+Architecture
+
+User
+↓
+Order Service
+↓
+Shard Router
+↓
+Regional Order Shards
+↓
+Read Replicas
+
+Order Events
+↓
+Kafka
+↓
+Search / Notifications / Analytics / Data Lake
+
+---
+
+## INTERVIEW QUESTIONS
+
+1. Vertical Scaling vs Horizontal Scaling
+2. Why Read Replicas?
+3. What is Replication Lag?
+4. Partitioning vs Sharding
+5. What is CQRS?
+6. What is Polyglot Persistence?
+7. How do you scale a database with billions of records?
+8. How would you design Amazon Orders database?
+9. What are the challenges of sharding?
+10. Why can't vertical scaling continue forever?
+
+=========================================================
+KEY TAKEAWAYS
+=============
+
+* Vertical Scaling = Bigger server
+* Horizontal Scaling = More servers
+* Read Replicas = Scale reads
+* Partitioning = Split data inside one database
+* Sharding = Split data across multiple databases
+* CQRS = Separate read and write models
+* Polyglot Persistence = Different databases for different workloads
+* Large-scale systems combine multiple techniques instead of relying on one.

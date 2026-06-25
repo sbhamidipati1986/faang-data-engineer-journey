@@ -1,0 +1,17 @@
+from pathlib import Path
+
+def load_prompt(template_name, **kwargs):
+    path = Path("prompt_templates") / template_name
+    template = path.read_text()
+    return template.format(**kwargs)
+
+from utils.prompt_loader import load_prompt
+
+prompt = load_prompt(
+    "few_shot.txt",
+    question="What are Spark optimization techniques?"
+)
+
+print(prompt)
+
+

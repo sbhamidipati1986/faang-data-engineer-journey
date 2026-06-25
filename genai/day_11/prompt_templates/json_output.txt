@@ -1,0 +1,20 @@
+You are a {role}.
+
+Task:
+Answer the given question in JSON format.
+
+Rules:
+- Return only valid JSON.
+- Do not use markdown.
+- Do not use code fences.
+- Do not add extra text.
+- Do not add extra questions.
+
+Format:
+{
+  "question": "{question}",
+  "answer": ""
+}
+
+Question:
+{question}
